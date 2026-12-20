@@ -6,6 +6,10 @@ import type {
   SessionDetailStatus,
   SessionServiceLocation,
 } from "#shared/types/sessionDetail";
+import {
+  externalLinkRel,
+  externalLinkTarget,
+} from "#shared/utils/externalLinks";
 
 const props = withDefaults(
   defineProps<{
@@ -37,9 +41,6 @@ function locationDetail(location: SessionServiceLocation): string | undefined {
   return undefined;
 }
 
-function opensNewTab(href?: string): boolean {
-  return Boolean(href?.startsWith("https://"));
-}
 </script>
 
 <template>
@@ -90,14 +91,21 @@ function opensNewTab(href?: string): boolean {
         <div class="session-detail__hero-copy">
           <div>
             <h1 class="type-title-xl">{{ content.name }}</h1>
-            <p v-if="content.englishName" class="session-detail__english-name type-label">
+            <p
+              v-if="content.englishName"
+              class="session-detail__english-name type-label"
+            >
               {{ content.englishName }}
             </p>
             <div class="session-detail__summary-grid">
-              <p class="session-detail__summary type-lead">{{ content.summary }}</p>
+              <p class="session-detail__summary type-lead">
+                {{ content.summary }}
+              </p>
               <div>
                 <span class="session-detail__label type-label">服務地區</span>
-                <p class="session-detail__value type-title-sm">{{ publicCities }}</p>
+                <p class="session-detail__value type-title-sm">
+                  {{ publicCities }}
+                </p>
               </div>
             </div>
           </div>
@@ -147,7 +155,9 @@ function opensNewTab(href?: string): boolean {
                       v-for="location in content.serviceLocations"
                       :key="location.key"
                     >
-                      <strong class="type-title-sm">{{ location.cities.join("、") }}</strong>
+                      <strong class="type-title-sm">{{
+                        location.cities.join("、")
+                      }}</strong>
                       <span v-if="locationDetail(location)">{{
                         locationDetail(location)
                       }}</span>
@@ -168,10 +178,8 @@ function opensNewTab(href?: string): boolean {
                   <a
                     v-if="item.href"
                     :href="item.href"
-                    :target="opensNewTab(item.href) ? '_blank' : undefined"
-                    :rel="
-                      opensNewTab(item.href) ? 'noopener noreferrer' : undefined
-                    "
+                    :target="externalLinkTarget(item.href)"
+                    :rel="externalLinkRel(item.href)"
                   >
                     <span
                       >{{ item.label
@@ -195,7 +203,11 @@ function opensNewTab(href?: string): boolean {
                 rel="noopener noreferrer"
               >
                 <span>{{ content.bookingAction.label }}</span>
-                <svg class="button-primary__icon" viewBox="0 0 20 20" aria-hidden="true">
+                <svg
+                  class="button-primary__icon"
+                  viewBox="0 0 20 20"
+                  aria-hidden="true"
+                >
                   <path d="M4 10h11M11 6l4 4-4 4" />
                 </svg>
               </a>
@@ -209,7 +221,11 @@ function opensNewTab(href?: string): boolean {
             aria-labelledby="session-about-title"
           >
             <h2 id="session-about-title" class="type-title-md">關於執行師</h2>
-            <p v-for="paragraph in content.bio" :key="paragraph" class="type-body">
+            <p
+              v-for="paragraph in content.bio"
+              :key="paragraph"
+              class="type-body item-reveal"
+            >
               {{ paragraph }}
             </p>
           </section>
@@ -221,13 +237,20 @@ function opensNewTab(href?: string): boolean {
           >
             <h2 id="session-experience-title" class="type-title-md">經歷</h2>
             <ul class="session-detail__experience">
-              <li v-for="item in content.experienceItems" :key="item">
+              <li
+                v-for="item in content.experienceItems"
+                :key="item"
+                class="item-reveal"
+              >
                 {{ item }}
               </li>
             </ul>
           </section>
 
-          <p v-if="content.prototypeNotice" class="session-detail__notice type-meta">
+          <p
+            v-if="content.prototypeNotice"
+            class="session-detail__notice type-meta"
+          >
             {{ content.prototypeNotice }}
           </p>
         </div>
@@ -392,20 +415,28 @@ function opensNewTab(href?: string): boolean {
   line-height: var(--type-label-leading);
   letter-spacing: var(--type-label-tracking);
 }
-.session-detail__methods li {
+.session-detail__methods li,
+.session-detail__experience li {
   position: relative;
+}
+.session-detail__methods li {
   padding: 5px 0 5px 16px;
   line-height: 1.8;
 }
-.session-detail__methods li::before {
+.session-detail__methods li::before,
+.session-detail__experience li::before {
   position: absolute;
-  top: 0.85em;
+  top: 50%;
   left: 0;
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--color-saffron);
   content: "";
+  transform: translateY(-50%);
+}
+.session-detail__experience li::before {
+  left: -16px;
 }
 .session-detail__contact {
   padding: var(--detail-rail-row-padding);
@@ -475,11 +506,12 @@ function opensNewTab(href?: string): boolean {
 }
 .session-detail__experience {
   max-width: 68ch;
+  padding-top: 15px;
+  padding-left: 16px;
   border-top: 1px solid var(--color-ink);
 }
 .session-detail__experience li {
-  padding: 22px 0;
-  border-bottom: 1px solid rgb(56 52 46 / 24%);
+  padding: 5px 0;
   font-family: var(--font-display);
   font-size: var(--type-body-size);
   font-weight: var(--type-body-weight);
@@ -537,6 +569,11 @@ function opensNewTab(href?: string): boolean {
     opacity: 0.42;
   }
 }
+@media (max-width: 1600px) {
+  .session-detail__hero {
+    padding-inline: var(--detail-hero-padding-inline);
+  }
+}
 
 @media (max-width: 1023px) {
   .session-detail__hero {
@@ -572,9 +609,6 @@ function opensNewTab(href?: string): boolean {
     display: block;
     padding-inline-start: 0;
   }
-  .session-detail__rail {
-    border-bottom: 1px solid rgb(56 52 46 / 24%);
-  }
   .session-detail__rail-inner {
     position: static;
     display: grid;
@@ -600,7 +634,15 @@ function opensNewTab(href?: string): boolean {
 
 @media (max-width: 560px) {
   .session-detail__portrait-stage--cover .session-detail__portrait {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 9 / 8;
+  }
+  .session-detail__value,
+  .profile-section > p,
+  .session-detail__experience li {
+    font-size: var(--type-label-size);
+  }
+  .session-detail__experience li {
+    padding: 10px 0;
   }
   .session-detail__rail-inner {
     grid-template-columns: 1fr;

@@ -48,6 +48,14 @@ describe('CourseOverview', () => {
       '/course/human-design',
       '/course/mandala-meditative-painting',
     ])
+    expect(wrapper.get('.course-ending a').attributes('href')).toBe('/about#聯絡我們')
+    expect(wrapper.get('.course-ending a').text()).toBe('聯絡我們')
+    expect(wrapper.get('.course-ending a').classes()).not.toContain('button-primary')
+    expect(wrapper.get('.course-ending__icon').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.get('.course-ending__icon path').attributes('d')).toBe(
+      'M4 10h11M11 6l4 4-4 4',
+    )
+    expect(wrapper.find('.course-ending figure').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('生命數字學')
     expect(wrapper.text()).not.toContain('直覺式塔羅')
   })

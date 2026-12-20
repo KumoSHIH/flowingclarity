@@ -18,7 +18,7 @@ defineProps<{ content: HomeSectionsContent["courses"] }>();
             {{ content.heading }}
           </h2>
         </div>
-        <p class="type-body mx-auto mt-8 max-w-[470px] text-center text-muted">
+        <p class="item-reveal type-body mx-auto mt-8 max-w-[470px] text-center text-muted">
           {{ content.introduction }}
         </p>
       </div>
@@ -30,7 +30,7 @@ defineProps<{ content: HomeSectionsContent["courses"] }>();
         <article
           v-for="(course, index) in content.items"
           :key="course.id"
-          class="home-course-item"
+          class="home-course-item item-reveal"
           :class="index % 2 !== 0 ? 'md:mt-36' : ''"
         >
           <NuxtLink

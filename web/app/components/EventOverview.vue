@@ -390,7 +390,7 @@ onBeforeUnmount(() => {
               <li
                 v-for="item in group.events"
                 :key="item.id"
-                class="event-row"
+                class="event-row item-reveal"
                 :class="{
                   'event-row--multi-day': eventCalendarDays(item).length > 1,
                 }"

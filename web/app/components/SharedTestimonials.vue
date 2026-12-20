@@ -20,6 +20,7 @@ defineProps<{
       <blockquote
         v-for="(item, index) in items"
         :key="`${item.sharerName}-${index}`"
+        class="item-reveal"
       >
         <p class="type-body">{{ item.text }}</p>
         <cite class="type-label">{{ item.sharerName }}</cite>
@@ -30,7 +31,8 @@ defineProps<{
 
 <style scoped>
 .shared-testimonials {
-  padding: 90px clamp(48px, 7vw, 104px) 100px;
+  padding: var(--detail-content-padding-block)
+    var(--detail-content-padding-inline);
   border-bottom: 1px solid rgb(56 52 46 / 24%);
 }
 
@@ -72,7 +74,7 @@ cite::before {
 
 @media (max-width: 1023px) {
   .shared-testimonials {
-    padding: 72px var(--page-gutter-mobile) 80px;
+    --detail-content-padding-inline: var(--page-gutter-mobile);
   }
 
   blockquote {

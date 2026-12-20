@@ -72,6 +72,24 @@ describe('shared split layout', () => {
     expect(summaryRule).toContain('line-clamp: 3;')
   })
 
+  it('clamps article excerpts to two visual lines', () => {
+    const component = read('../../app/components/ArticleOverview.vue')
+    const excerptRule = component.match(/\.article-entry__excerpt \{([\s\S]*?)\}/)?.[1]
+
+    expect(excerptRule).toBeDefined()
+    expect(excerptRule).toContain('display: -webkit-box;')
+    expect(excerptRule).toContain('overflow: hidden;')
+    expect(excerptRule).toContain('-webkit-box-orient: vertical;')
+    expect(excerptRule).toContain('-webkit-line-clamp: 2;')
+    expect(excerptRule).toContain('line-clamp: 2;')
+  })
+
+  it('does not add a decorative rule after article-list headings', () => {
+    const component = read('../../app/components/ArticleOverview.vue')
+
+    expect(component).not.toContain('.article-entry h3::after')
+  })
+
   it('keeps the shared detail widths and vertical spacing in sync', () => {
     const stylesheet = read('../../app/assets/css/main.css')
     const eventDetail = read('../../app/components/EventDetail.vue')

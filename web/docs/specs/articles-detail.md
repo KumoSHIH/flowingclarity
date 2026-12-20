@@ -58,7 +58,7 @@
 | `coverImage` | 首區與總覽共用的選填代表圖 | 選填；有內容意義時 `alt` 必填 2–120 字 | 編輯者／既有 Sanity image |
 | `heroStyle` | 詳情首區的圖片與標題排列 | 必填 enum：`overlay` 或 `split`；預設 `split` | 編輯者／擴充 Sanity `article` |
 | `body` | 可排序的正文區塊陣列 | 必填；最少 1、典型 4–10、最多 30 個有效區塊 | 編輯者／擴充 Sanity `article` |
-| `relatedArticles` | 編輯者人工挑選的文章 references | 選填且不重複；0–8 筆，不可選自己；選取器可依標題、分類或 slug 搜尋，並排除目前與已選文章 | 編輯者／擴充 Sanity `article` |
+| `relatedArticles` | 編輯者人工挑選的文章 weak references | 選填且不重複；0–8 筆，不可選自己；選取器可依標題、分類或 slug 搜尋，並排除目前與已選文章；被推薦文章刪除後不阻擋刪除，前台略過失效項目 | 編輯者／擴充 Sanity `article` |
 
 文章依 Sanity draft／published 狀態決定公開性，不新增 `isPublished` 或詳情專用公開開關。`heroStyle: overlay` 時 `coverImage` 必填；`split` 可省略代表圖並讓文字區自然擴展。`body` 缺少或沒有有效區塊時不得發布；一篇文章可只包含一個以上的 `richTextSection`，不要求任何正文圖片。執行階段若讀到核心契約無效的已發布文件，顯示 error 而非以 fixture、摘要或其他文章補成正文。
 
@@ -101,7 +101,7 @@ SEO 不得加入頁面未呈現或未核准的療效、資格與事實。not fou
 ## 響應式、語意與無障礙
 
 - 沿用 `DESIGN.md` 的 paper、sand、ink、clay、saffron、persimmon、night、字體、直角容器及平面表面規則，不使用圓角卡片牆、陰影或柔焦療癒圖像。
-- 沿用固定詳情閱讀字級：桌機 `h1` 為 `72px`、摘要 `17px / 2`、章節 `h2` 為 `38px / 1.4`、正文 `16px / 2.1`；圖文段落文字欄最寬約 `68ch`，純文字章節外層最寬 `900px` 並水平置中。`<= 1023px` 分別為 `42px`、`16px`、`26px`、`16px`。
+- 沿用共用詳情閱讀字級與 `.type-title-xl` 排版角色，但文章內頁 `h1` 以 scoped CSS 的容器層 token 覆寫為桌機 `48px`、`<= 1023px` 為 `30px`，不使用 inline style；摘要為桌機 `17px / 2`、窄版 `16px`，章節 `h2` 為桌機 `38px / 1.4`、窄版 `26px`，正文皆為 `16px / 2.1`。圖文段落文字欄最寬約 `68ch`；所有純文字章節統一引用 `--article-reading-width: 900px` 並水平置中，窄版自然縮至內容可用寬度，不另設第二套欄寬或起點。
 - 麵包屑各層級以相同的 flex 交叉軸與最小高度置中，連結與目前頁文字基線一致；正文容器 `.edge-body` 的 `padding-top` 固定為 `0`，首段位置只由父層內容節奏控制。
 - 桌機首區左側固定使用暖砂資訊牌。`overlay` 的右側圖片鋪滿可用區並加足以維持文字對比的半透明黑色遮罩；`split` 保留最右側圖片窗。兩者均不拉伸圖片，橫式圖片預設置中裁切，hotspot 可覆寫焦點。
 - 桌機圖文正文使用圖片破出左右頁邊、文字維持內側軸線的節奏，不以水平分隔線切開段落。延伸閱讀沿用頁面暖紙底，不增加深色或卡片底板。
@@ -112,7 +112,7 @@ SEO 不得加入頁面未呈現或未核准的療效、資格與事實。not fou
 - 有意義圖片使用描述內容的 alt，不重複文章標題或圖說；明確純裝飾圖片使用空 alt。圖說以 `<figcaption>` 關聯圖片，不把重要文字烘焙進圖片。
 - 所有操作目標至少 44 × 44px，鍵盤焦點清楚可見。200% 文字放大後不遮擋內容；swiper 不可鎖住 Tab 焦點或攔截垂直捲動。
 - Swiper 手動切換位移時間為 `1500ms`；`prefers-reduced-motion: reduce` 時移除動畫，但保留目前位置與控制狀態。
-- 延伸閱讀卡片以整張連結承接 hover／focus：圖片只在既有裁切窗內微幅放大，標題、閱讀連結及箭頭引用全站 `--interactive-title-hover`（目前為陶土色）回應；控制按鈕具 hover、focus、active 與 disabled 狀態。多篇內容顯示目前範圍及細線進度，手機支援具方向門檻的水平滑動，不攔截一般垂直閱讀。
+- 延伸閱讀卡片以整張連結承接 hover／focus：圖片只在既有裁切窗內微幅放大，標題、閱讀連結及箭頭引用全站 `--interactive-title-hover`（目前為陶土色）回應；控制按鈕具 hover、focus、active 與 disabled 狀態。多篇內容不顯示範圍數字或進度條，桌機滑鼠與觸控皆可直接水平拖動整個卡片區，並以方向門檻避免攔截垂直閱讀；左右控制與鍵盤操作保留為替代操作。
 - 尊重 `prefers-reduced-motion`；移除卡片、箭頭、按鈕、進度與 swiper 的空間位移後，仍保留色彩與焦點回饋，正文、控制、目前位置與所有文章入口完整可用。swiper 不自動播放，因此不需要暫停控制。
 
 ## 驗收條件
@@ -125,8 +125,8 @@ SEO 不得加入頁面未呈現或未核准的療效、資格與事實。not fou
 6. `mediaSide: start` 在桌面呈現左圖右文，`end` 呈現右圖左文；桌機區塊不顯示水平分隔線。`<= 1023px` 兩者均轉成先圖後文的單欄，閱讀與鍵盤順序一致。純文字與圖文正文皆為 `16px / 2.1`，相鄰段落額外 margin 為 `0px`；正文區塊 row gap 在桌機為 `96px`、手機為 `64px`。
 7. Portable Text 只輸出核准的標題、段落、清單、強調及安全連結；一般空白段落呈現一行正文高度並設為 `aria-hidden`，空白標題與空白清單項目使核心內容驗證失敗；任意 HTML 與不安全 URL 不會被執行或輸出。
 8. 正文圖片具有符合內容的 alt；選填圖說與圖片正確關聯。代表圖或其他選填欄位缺少時，不出現破圖、空標題或多餘留白容器。
-9. 後台可選 0–8 篇不重複且非自己的相關文章；候選項支援依標題、分類或 slug 搜尋，以分類、日期與公開路徑協助辨識，並排除目前文章及已選項目。前台保持選取順序，只顯示仍公開且具有圖片、分類、標題、摘要及 slug 的項目，不自動補推薦。
-10. 延伸閱讀沿用頁面底色且不顯示日期；每筆顯示圖片、分類、完整標題、最多兩行摘要及閱讀按鈕。0 筆時整區省略、1 筆時沒有無作用控制、2–8 筆時顯示範圍與進度，可用滑鼠、水平觸控滑動及鍵盤操作；卡片 hover／focus 與控制狀態提供一致回饋，且不自動播放或無限循環。一般切換速度為 `1500ms`，reduced motion 下取消空間位移。
+9. 後台可選 0–8 篇不重複且非自己的相關文章；候選項支援依標題、分類或 slug 搜尋，以分類、日期與公開路徑協助辨識，並排除目前文章及已選項目。引用必須為 weak reference，推薦關係不得阻擋文章刪除；前台保持選取順序，只顯示仍公開且具有圖片、分類、標題、摘要及 slug 的項目，不自動補推薦。
+10. 延伸閱讀沿用頁面底色且不顯示日期；每筆顯示圖片、分類、完整標題、最多兩行摘要及閱讀按鈕。0 筆時整區省略、1 筆時沒有無作用控制、2–8 筆時不顯示範圍數字或進度條，可用滑鼠或觸控拖動整個卡片區，並可用左右控制與鍵盤操作；卡片 hover／focus 與控制狀態提供一致回饋，且不自動播放或無限循環。一般切換速度為 `1500ms`，reduced motion 下取消空間位移。
 11. Loading、Error、Not found、無代表圖、無相關文章、部分相關文章失效及最長內容都有清楚呈現；Error 可重試，Not found 可返回 `/articles`。
 12. 320、390、768、1023、1024 與 1440px，以及 200% 文字放大時，標題、正文、圖片、麵包屑與相關文章無水平溢位、遮擋或必要內容裁切。
 13. heading、article、nav、list、link、button、time、figure 與 figcaption 語意正確；所有操作可由鍵盤完成、焦點可見、目標至少 44 × 44px，reduced-motion 不影響功能。
@@ -134,14 +134,26 @@ SEO 不得加入頁面未呈現或未核准的療效、資格與事實。not fou
 
 ## 依賴、待決事項與下一階段
 
-- 正式文章正文、圖片、替代文字與使用權仍需內容負責人提供並核准；現有總覽文章與 fixture 不自動視為可發布的詳情內容。
-- `article` schema、published-only 詳情 query、嚴格 parser 與前端 API 串接已在本機完成；無資料回應 404，已發布核心內容無效或讀取失敗顯示 error，不回退至 fixture。schema 尚未部署至遠端 dataset。
+- 2026-12-20 已依使用者提供並授權使用的舊站來源，發布 5 篇尼騰系列正文、代表圖與替代文字；其他總覽文章與 fixture 仍不自動視為可發布的詳情內容。
+- `article` schema、published-only 詳情 query、嚴格 parser 與前端 API 已接上 production；無資料回應 404，已發布核心內容無效或讀取失敗顯示 error，不回退至 fixture。2026-12-20 已以 5 篇正式來源內容確認匿名讀取與 Nuxt API 轉換。
 - 相關文章區標題先由介面提供固定文案「延伸閱讀」；若內容團隊需要逐篇自訂標題，應在 CMS 串接前改為明確欄位，不由設計階段自行新增。
 - 分享圖的全站預設來源依賴 site settings；若目前沒有可用欄位，第一版可只使用 `shareImage` → `coverImage`，但不得以未核准素材補位。
 - slug 修改後的 301 重新導向、文章內影片／圖庫／附件、作者模型與自動推薦皆為後續範圍。
-- 桌機與手機方向皆已確認，Nuxt 介面也已完成 UI 行為驗收：A 暖砂資訊牌、`overlay`／`split` 兩種 Hero、B 破邊正文（無分隔線）、純文字 `richTextSection`，以及無底色、無日期的圖片型延伸閱讀。現已接上本機 Sanity schema 與正式 API 契約；下一階段為 `validate-content-flow`。遠端 schema 部署、草稿隔離、匿名發布讀取、真實圖片與正式內容仍未執行。
+- 桌機與手機方向皆已確認，Nuxt 介面也已完成 UI 行為驗收：A 暖砂資訊牌、`overlay`／`split` 兩種 Hero、B 破邊正文（無分隔線）、純文字 `richTextSection`，以及無底色、無日期的圖片型延伸閱讀。production 已可匿名讀取真實圖片與正式內容；本次只驗證已發布內容，後續若調整編輯流程，仍需回歸草稿隔離、更新發布與取消發布。
 
 ## 階段紀錄
+
+- 2026-12-20：統一文章內頁所有純文字段落的閱讀欄寬與水平起點。`.article-section--text` 改用共用 `--article-reading-width: 900px`、`width: min(100%, …)` 與 `margin-inline: auto`；移除 `<= 1023px` 原本另設的 `68ch`／靠左覆寫，手機改為在相同閱讀軸規則下自然縮至可用寬度。文章詳情與 typography 回歸 22 項、Web typecheck、production build、Impeccable layout detector 與 `git diff --check` 通過；Computer Use 仍無可用瀏覽器，桌機／手機實際欄寬與代表截圖待服務恢復後補驗。
+
+- 2026-12-20：統一文章正文動畫與閱讀節奏。移除正文段落、清單項目及滿版圖片逐片 viewport reveal，文章只保留頁面層級進場，避免長文片段有些淡入、有些直接出現；正文段落增加 `1.25em` 間距，小標題增加上下留白且首個小標不產生額外頂距。四篇頭薦骨文章從 46 個零碎外層 sections 重整為 2／2／2／4 個章節，每章 18–36 blocks，260 個 blocks 全數保留。production 更新只修改 `body` 並使用 revision guard；匿名 published 驗證四篇 sectionSizes 與 blocks 全部吻合。相關 78 項 Web 測試、Web／Studio typecheck、兩端 production build、Studio 41 項測試與 Impeccable detector 通過。Web 全套 410 項中 408 項通過，兩項既有失敗仍為課程圖片標籤解析與執行師詳情舊樣式斷言；Computer Use 服務無可用瀏覽器，實際視覺驗收待服務恢復後補做。
+
+- 2026-12-20：依使用者指定來源發布四篇頭薦骨系列文章：〈頭薦骨療法〉、〈挑戰的旅程〉、〈療癒的本質〉與〈等待順流〉。內容保留舊站 2024-09-24 日期、摘要、260 個正文 blocks 與四張代表圖，統一歸入「愛身體」及「生物動能頭薦骨」；四篇彼此設定 3 篇 weak-reference 延伸閱讀。初次匯入的 46 個 sections 已於同日依後續閱讀修正重整為 10 個，原始 blocks、圖片、分類、標籤及推薦均保留。
+
+- 2026-12-20：修正 Studio 無法刪除被延伸閱讀引用的文章。`article.relatedArticles` 與 `course.detail.relatedArticles` 改用 weak reference，新匯入的尼騰文章也會寫入 `_weak: true`；新增 `migrateArticleReferencesToWeak.ts`，可先 inspect 再以 revision guard 遷移既有強引用。Studio 41 項測試、typecheck、production build 與 `git diff --check` 通過；新版 schema 已部署至 production，7 份文件中的 25 筆強引用已轉換，遷移後複查為 0 份文件、0 筆強引用。為避免破壞正式內容，本次未實際刪除文章；編輯者需重新整理 Studio 後確認 Delete 流程。
+
+- 2026-12-20：文章內頁 Hero `h1` 改為桌機 `48px`、`<= 1023px` 手機／窄版 `30px`。元件繼續使用共用 `.type-title-xl` 的字體、字重、行高與字距，只在 `.article-detail` 及既有 media query 以 scoped CSS 覆寫 `--type-title-xl-size`，不使用 inline style，也不影響文章總覽、活動、課程或執行師頁。文章與 typography 相關 2 檔／19 項測試、Web typecheck、production build、Impeccable typography detector 及 `git diff --check` 通過；既有 Volar package export、sourcemap 與字型 runtime 提示不變。Computer Use 瀏覽器服務仍無法啟動，320／390／1024／1440px 的長標題換行、溢位與代表截圖待服務恢復後補驗。
+
+- 2026-12-20：依文章內頁輪播修正，移除延伸閱讀的範圍數字與細線進度條，新增滑鼠／觸控 Pointer Events 整區拖曳及邊界阻尼；保留左右按鈕、鍵盤焦點、live region、拖後防誤觸與垂直捲動。共用元件以文章頁 props 啟用新介面，課程頁既有延伸閱讀維持原狀。文章及課程相關 2 檔／36 項測試、Web typecheck 與 production build 通過；Web 全套 409 項中 407 項通過，兩項失敗是本輪修改前已存在的課程圖片標籤解析及執行師詳情樣式測試。Computer Use 瀏覽器服務無法啟動，桌機／手機實際拖曳、焦點、溢位與代表截圖仍待人工驗收；下一步為服務恢復後依本條補驗。
 
 - 2026-10-24：完成 Typography 第一階段。文章 hero、摘要、資訊牌、正文 h2／h3、Portable Text 段落與清單、圖說、狀態文字及延伸閱讀改用全站 `.type-*` 語意角色；空白段落高度改由 `--type-body-size × --type-body-leading` 計算。相關元件與樣式回歸測試已通過；完整 typecheck、build、detector 與瀏覽器驗收結果記錄於全站設計系統階段紀錄。首頁、總覽頁與課程詳情仍待後續遷移。
 - 2026-10-23：同步人工版面調整。正式 Vue 的純文字 `richTextSection` 改為 `max-width: 900px; margin: 0 auto`，取代早期設計稿的偏移 `68ch` 閱讀軸；圖文段落的文字欄仍維持既有 `68ch` 限制。既有 2026-10-16 原型與截圖保留為歷史證據，不回溯改寫。
@@ -163,6 +175,7 @@ SEO 不得加入頁面未呈現或未核准的療效、資格與事實。not fou
 - 2026-10-18：依編輯需求正式支援正文空白段落。Sanity 欄位說明標示每個空白一般段落呈現一行正文高度；parser 保留空白一般段落、仍拒絕空白標題與清單項目；前端以 `aria-hidden` 的空白 `<p>` 呈現 `33.6px` 留白。正文段落與清單項目明確套用 `16px`、`line-height: 2.1`、`letter-spacing: 0.025em`，避免跨元件 scoped styles 遺漏。Studio 27 項測試、Web 37 檔／210 項測試、兩端 typecheck 與 production build 均通過；Impeccable 為 0 個反模式，15 個 advisory 均來自既有且已核准的詳情頁角色字級。狀態維持 `cms-integrated`；正式站仍待部署 Web，Studio 欄位說明則待 schema 部署。
 - 2026-10-18：優化 Studio「延伸閱讀」大量文章選取流程。Reference 項目改名為「推薦文章」，欄位說明標示搜尋、上限、排序與前台略過規則；候選清單支援搜尋標題、分類與 slug，自動排除目前文章及所有已選文章的 draft／published 文件組。預覽副標題補充分類、發布日期與 `/articles/{slug}`，方便辨識相似標題。新增 filter 與 schema 回歸測試；Studio 28 項測試、typecheck、production build 與 `git diff --check` 均通過，Impeccable 未回報反模式。狀態維持 `cms-integrated`；尚未部署 schema，部署後仍需以大量正式文章完成 Studio 實機驗收。
 - 2026-10-18：加強前台延伸閱讀互動。卡片新增圖片裁切內縮放、標題／CTA 陶土色、箭頭位移及明確 focus ring；切換控制補齊 hover／active 回饋，多篇內容顯示可動態同步的範圍與細線進度，手機加入 48px 且需以水平位移為主的 swipe 判定，避免攔截垂直捲動。reduced motion 取消所有新增空間位移但保留色彩與焦點。Web 37 檔／211 項測試、typecheck、production build 與 `git diff --check` 通過，Impeccable 為 0 個反模式；本機 production 的 `/articles/heart` 回應 200，但目前正式資料沒有可呈現的延伸閱讀，因此真實內容的瀏覽器互動仍待部署後驗收。
+- 2026-12-20：新增 `importNeetenArticles.ts`，從舊站公開 WordPress API 擷取 `neeten01`–`neeten05`，保留原標題、摘要、發布時間、正文小標與段落，並將五張代表圖上傳至 Sanity、補上替代文字。五篇皆使用 `split` Hero、歸入「愛身體」與既有「再平衡能量按摩」標籤，並彼此設定 4 篇延伸閱讀。匯入前會驗證來源 ID、圖片 ID、欄位長度及 production ID／slug 衝突，不會覆寫既有文章。匿名查詢確認 5 篇、38 個正文區塊、129 個段落、5 張圖片與 20 筆延伸閱讀 references 可讀；本機 Nuxt 五個詳情 API 均回傳 `ready`。
 
 
 #### 筆記，不需要執行，可忽略

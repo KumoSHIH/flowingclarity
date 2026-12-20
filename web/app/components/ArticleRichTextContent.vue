@@ -3,6 +3,10 @@ import type {
   ArticleRichContentItem,
   ArticleRichTextLine,
 } from "#shared/types/articleDetail";
+import {
+  externalLinkRel,
+  externalLinkTarget,
+} from "#shared/utils/externalLinks";
 
 defineProps<{ content: ArticleRichContentItem[] }>();
 
@@ -44,6 +48,8 @@ function segments(line: ArticleRichTextLine) {
         v-for="segment in segments(item)"
         :key="segment.key"
         :href="segment.href"
+        :target="externalLinkTarget(segment.href)"
+        :rel="externalLinkRel(segment.href)"
       >
         <strong v-if="segment.strong">
           <em v-if="segment.emphasis">{{ segment.text }}</em>
@@ -68,6 +74,8 @@ function segments(line: ArticleRichTextLine) {
           v-for="segment in segments(entry)"
           :key="segment.key"
           :href="segment.href"
+          :target="externalLinkTarget(segment.href)"
+          :rel="externalLinkRel(segment.href)"
         >
           <strong v-if="segment.strong">
             <em v-if="segment.emphasis">{{ segment.text }}</em>
@@ -89,6 +97,27 @@ function segments(line: ArticleRichTextLine) {
 
 .article-rich-text__paragraph {
   margin: 0;
+}
+
+.article-rich-text__paragraph + .article-rich-text__paragraph {
+  margin-top: 1.25em;
+}
+
+.article-rich-text__heading {
+  margin: 2.25em 0 0.75em;
+}
+
+.article-rich-text__heading:first-child {
+  margin-top: 0;
+}
+
+.article-rich-text__list {
+  padding-left: 1.3em;
+  margin: 1.5em 0 0;
+}
+
+.article-rich-text__list-item + .article-rich-text__list-item {
+  margin-top: 0.75em;
 }
 
 .article-rich-text__spacer {

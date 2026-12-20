@@ -51,6 +51,14 @@ Sanity Studio 用來編輯首頁 Banner、課程、活動、個案諮詢與文�
 
 文章總覽 schema 已部署至 production，並以 10 個標籤、1 筆總覽與 24 篇文章完成草稿隔離、兩次發布、匿名 published 查詢、分類／標籤篩選、三頁分頁、桌機／手機與清理後空狀態驗收。70 個隔離測試文件已精準清除；人工後台測試另發現主要分類 picker 同時顯示新舊分類文件，現已限制為四個正式 `course-category-*` ID 並完成回歸。production 的 `articles-page` 已由 Studio 人工發布，前台 API 可匿名讀取 4 個主要分類、3 個標籤與 3 篇文章，文章總覽規格為 `verified`。單篇文章詳情擴充目前只在本機完成，尚未部署或進行遠端內容流驗收；正式內容也仍待核准。完整紀錄見 [文章分享規格](../web/docs/specs/articles.md)與[文章詳情規格](../web/docs/specs/articles-detail.md)。
 
+### 文章刪除與延伸閱讀引用（2026-12-20）
+
+文章與課程中的「延伸閱讀」是非擁有關係，schema 使用弱 reference，避免文章被推薦後無法刪除。若其他 dataset 仍保存強 reference，可先在 `studio/` 執行 `npx sanity exec scripts/migrateArticleReferencesToWeak.ts --with-user-token -- inspect` 檢查影響文件，確認後才以最後參數 `migrate` 執行。工具只為 `article.relatedArticles` 與 `course.detail.relatedArticles` 補 `_weak: true`，使用 `_rev` 防止覆寫同時編輯的文件，不會刪除文章；前台會略過已失效的延伸閱讀。2026-12-20 已將新版 schema 部署至 production，並把 7 份文件中的 25 筆強引用轉為弱引用；遷移後唯讀複查為 0 份文件、0 筆強引用。Studio 41 項測試、typecheck、production build 與 `git diff --check` 通過；為避免破壞正式內容，未以實際刪除文章進行驗收，編輯者重新整理 Studio 後可確認 Delete 流程。
+
+### 頭薦骨系列內容匯入（2026-12-20）
+
+`importCraniosacralArticles.ts` 會從四個已確認的舊站 WordPress post ID 讀取〈頭薦骨療法〉、〈挑戰的旅程〉、〈療癒的本質〉與〈等待順流〉，檢查來源 slug、代表圖 ID、欄位長度及 production ID／slug 衝突後才允許發布。四篇統一歸入「愛身體」與既有「生物動能頭薦骨」標籤，保留 2024-09-24 原發布時間、正文與代表圖，並以 weak reference 互設延伸閱讀。2026-12-20 已發布四篇與四張圖片；後續把過度零碎的 46 個正文 sections 依小標題與 18–36 blocks 的閱讀長度重整為 10 個 sections，260 個 blocks 全數保留。工具預設只預覽；`--update` 只以 revision guard 更新這四篇的 `body`，`--verify` 以匿名 published 視角核對 section 與 block 數量。
+
 固定單例若曾被內容流驗收建立後刪除，不要把 published 與 draft 同時為 0 當成最終收尾。先確認兩者都不存在，再建立只含 `_id: drafts.<單例 ID>` 與 `_type` 的空白草稿；這份草稿不可發布，也不可用覆寫操作取代既有內容。Session 使用 `validateSessionFlow.ts`，文章分享使用 `validateArticlesFlow.ts`；在 `studio/` 以 `npx sanity exec scripts/<檔名> --with-user-token -- seed-page-draft` 建立，再以 `verify-page-draft` 確認登入者可見草稿而匿名 published 查詢仍為空。
 
 若既有分類使用 `courseCategory.*` ID，需先複製為對應的 `course-category-*` 文件並更新課程 reference；舊 ID 含句點，Sanity 公開 API 會將其視為受保護路徑而拒絕未驗證讀取。完成遷移前不要刪除舊文件。

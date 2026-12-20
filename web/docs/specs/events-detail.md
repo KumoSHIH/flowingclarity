@@ -43,7 +43,7 @@
 
 活動、執行師與文章等內容詳情頁依 [`DESIGN.md`](../../DESIGN.md) 沿用固定閱讀字級：桌機 `h1` 為 `72px`、摘要 `17px / 2`、章節 `h2` 為 `38px / 1.4`、正文 `16px / 2.1`；`<= 1023px` 的 `h1` 為 `42px`、摘要與正文為 `16px`、內容章節 `h2` 為 `26px`，正文最寬約 `68ch`。課程桌機保留已核准的展示尺寸，但手機同樣使用 26px。桌機 fixed／sticky facts rail 不使用 `border-right`，只以表面色、留白及欄內分隔建立層級。活動與執行師詳情共用 `1500px` 置中 hero 外框與 `1500px` 雙欄起點；執行師詳情不限制最外層右界，且其桌機 banner 不使用活動詳情的水平 padding，手機則同為 `20px`。單欄斷點仍可保留底線與項目分隔。
 
-相似詳情元件也沿用同一 rail spacing：桌機資料列 `26px clamp(28px, 3.2vw, 50px)`、操作區 `34px clamp(28px, 3.2vw, 50px)`；`<= 1023px` 資料列 `22px 20px`、操作區 `24px 20px`。連續閱讀章節可依內容使用 margin 分段，不以 `border-top` 或額外 `padding-top` 重複切割視覺。
+相似詳情元件也沿用同一 rail spacing：桌機資料列 `26px clamp(28px, 3.2vw, 50px)`、操作區 `34px clamp(28px, 3.2vw, 50px)`；`<= 1023px` 資料列 `22px 20px`、操作區 `24px 20px`。活動詳情的標準 section、quote 與共用心得外層統一使用 `--detail-content-padding-block`／`--detail-content-padding-inline`，桌機為 `76px clamp(48px, 7vw, 104px)`、`<= 1023px` 為 `64px 20px`。連續閱讀章節可依內容使用 margin 分段，不以 `border-top` 或額外 `padding-top` 重複切割視覺。
 
 ## 三款設計方向
 
@@ -57,7 +57,7 @@
 
 ## 響應式、狀態與無障礙
 
-桌面可採分欄、sticky 摘要或跨欄流程；`<= 1023px` 必須依語意順序回到單欄，`320–390px` 不得水平捲動。正文約 65–75ch，操作目標至少 44×44px，焦點在 paper、sand、night 與 persimmon 表面均需可見。支援 ready、loading、error、not-found、open、scheduled、full、closed、cancelled、completed、缺圖、缺帶領者、缺流程與長內容；reduced-motion 下移除平滑捲動與位移。
+桌面可採分欄、sticky 摘要或跨欄流程；活動詳情在 `<= 1024px` 將 facts rail 展開為滿寬單欄，資訊列不使用欄間右框線，主要操作維持全寬；同一斷點下 `.event-detail__section > p` 取消 `68ch` 最大寬度，使用內容區完整可用寬度。`<= 1023px` 再套用窄版字級與 padding。`320–390px` 不得水平捲動。桌機正文約 65–75ch，操作目標至少 44×44px，焦點在 paper、sand、night 與 persimmon 表面均需可見。支援 ready、loading、error、not-found、open、scheduled、full、closed、cancelled、completed、缺圖、缺帶領者、缺流程與長內容；reduced-motion 下移除平滑捲動與位移。
 
 學員心得採 `sharedTestimonialBlock`，詳細後台欄位與桌機三款比較見 [學員心得分享共用元件規格](shared-testimonials.md)。桌機已選定內容頁內嵌單欄長文，手機首版已完成 390px／320px 模擬；目前已納入活動詳情 schema、查詢、parser 與 production 內容流驗收。
 
@@ -110,5 +110,9 @@
 - [x] event-row__copy ，hover效果 標題不要出現下底線；2026-10-22 已保留統一陶土色回饋並移除底線，通過回歸測試，待滑鼠與鍵盤畫面驗證
 - [x] banner 裡的圖片 移除 min-height；2026-10-22 已改為圖片自然高度並通過回歸測試，待桌機／手機比例與版面位移驗證
 - [x] .event-detail__fact dd 手機 font-size: 16px；2026-10-22 已於 `<= 560px` 實作並通過回歸測試，待手機畫面驗證
-- [] 內容區塊 例如： event-detail__section event-detail__quote .shared-testimonials ... 希望 padding 統一，請再檢查電腦和手機版
-- []
+- [x] 內容區塊 例如： event-detail__section event-detail__quote .shared-testimonials ... 希望 padding 統一，請再檢查電腦和手機版（2026-10-28：已統一改用詳情內容 padding token，待瀏覽器驗證。）
+- [x] 斷點1024px event-detail__fact 的框線 需要調整,或是該區塊不要設置最大寬度（2026-10-28：已確認移除 `1500px` 上限在此寬度不會改變結果；依手動調整改為 `<= 1024px` 將 facts rail 展開成滿寬單欄並移除欄間右框線。）
+
+### 2026-10-28 內容間距與 1024px 修正紀錄
+
+目前兩項待辦皆已實作並由使用者手動勾選。一般內容 section、quote 與共用心得外層已統一引用詳情內容 padding token，因此桌機及手機會由同一契約切換；1024px 的活動資訊不再維持窄幅 sticky rail，依手動調整改為滿寬單欄並移除欄間右框線，且 section 直屬段落在此斷點以下取消 `68ch` 上限。1023px 以下沿用窄版 token。樣式回歸測試保護三類內容 padding、1024px facts 結構及段落寬度。Event detail 與手機 gutter 相關 3 檔／35 項測試、typecheck、production build 及 `git diff --check` 通過；Web 全套 52 檔／339 項有 337 項通過，兩項既有／其他本機變更失敗分別是 `CourseDetail.vue` 圖片缺少 `loading`／`decoding`，以及 Session detail 經歷 padding 測試與目前實作值不一致，皆不在本次範圍。Computer Use 無可用瀏覽器且原生服務啟動失敗，因此本次未另存自動化瀏覽器截圖；本次未修改 CMS 或遠端內容。

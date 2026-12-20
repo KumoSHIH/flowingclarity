@@ -169,6 +169,9 @@ function formatDate(value: string) {
         :key="content.id"
         :items="content.relatedArticles"
         id-base="article-related"
+        :show-position="false"
+        :show-progress="false"
+        pointer-drag
       />
 
       <aside v-if="content.prototypeNotice" class="article-prototype-notice type-meta">
@@ -181,7 +184,9 @@ function formatDate(value: string) {
 <style scoped>
 .article-detail {
   --article-edge: clamp(28px, 6vw, 116px);
+  --article-reading-width: 900px;
   --article-section-gap: 96px;
+  --type-title-xl-size: 48px;
   min-height: 70vh;
   overflow: clip;
   color: var(--color-ink);
@@ -319,8 +324,8 @@ function formatDate(value: string) {
   margin: 24px 0 0;
 }
 .article-section--text {
-  max-width: 900px;
-  margin: 0 auto;
+  width: min(100%, var(--article-reading-width));
+  margin-inline: auto;
 }
 .article-section--split {
   display: grid;
@@ -423,6 +428,7 @@ function formatDate(value: string) {
   .article-detail {
     --article-edge: var(--page-gutter-mobile);
     --article-section-gap: 64px;
+    --type-title-xl-size: 30px;
   }
   .article-hero {
     grid-template-columns: 1fr;
@@ -472,10 +478,6 @@ function formatDate(value: string) {
   }
   .article-body {
     padding-bottom: 72px;
-  }
-  .article-section--text {
-    width: min(100%, 68ch);
-    margin-left: 0;
   }
   .article-section--split {
     grid-template-columns: 1fr;

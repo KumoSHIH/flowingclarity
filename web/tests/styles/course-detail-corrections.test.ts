@@ -17,10 +17,11 @@ describe('course detail correction styles', () => {
     expect(source).not.toMatch(/\.course-teacher \.lede\s*\{[^}]*max-width:/)
   })
 
-  it('keeps the teacher surface full-width while limiting the portrait image', () => {
+  it('keeps the teacher surface full-width while limiting every image orientation', () => {
     expect(source).toMatch(/\.course-teacher__portrait\s*\{[^}]*background: var\(--color-bark\);/)
     expect(source).toMatch(/\.course-teacher__portrait img\s*\{\s*max-width: 500px;/)
-    expect(source).toMatch(/\.course-teacher__portrait img\.course-teacher__portrait-image--non-portrait\s*\{[^}]*width: 100%;[^}]*max-width: none;[^}]*height: auto;[^}]*object-fit: contain;/)
+    expect(source).toMatch(/\.course-teacher__portrait img\.course-teacher__portrait-image--non-portrait\s*\{[^}]*width: 100%;[^}]*max-width: 500px;[^}]*height: auto;[^}]*object-fit: contain;/)
+    expect(source).not.toMatch(/course-teacher__portrait-image--non-portrait\s*\{[^}]*max-width: none;/)
     expect(source).toMatch(/block\.image\.width >= block\.image\.height/)
   })
 
@@ -88,7 +89,7 @@ describe('course detail correction styles', () => {
   })
 
   it('keeps the shared course carousel timing in sync', () => {
-    expect(sharedCarouselSource).toContain('const AUTOPLAY_DELAY_MS = 2_500')
+    expect(sharedCarouselSource).toContain('const AUTOPLAY_DELAY_MS = 3_000')
     expect(sharedCarouselSource).toContain('const SLIDE_TRANSITION_MS = 2_000')
     expect(sharedCarouselSource).toMatch(/transition: transform 2000ms /)
   })

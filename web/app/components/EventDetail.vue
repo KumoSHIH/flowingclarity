@@ -131,7 +131,7 @@ const emit = defineEmits<{ retry: [] }>();
         <div class="event-detail__content">
           <section class="event-detail__section">
             <h2 class="type-title-md">活動介紹</h2>
-            <p class="type-body">{{ content.intro }}</p>
+            <p class="type-body item-reveal">{{ content.intro }}</p>
           </section>
 
           <template v-for="block in content.body" :key="block.key">
@@ -140,7 +140,7 @@ const emit = defineEmits<{ retry: [] }>();
               <p
                 v-for="paragraph in block.paragraphs"
                 :key="paragraph"
-                class="type-body"
+                class="type-body item-reveal"
               >
                 {{ paragraph }}
               </p>
@@ -157,7 +157,7 @@ const emit = defineEmits<{ retry: [] }>();
                   block.role
                 }}</span>
               </p>
-              <p class="type-body">{{ block.biography }}</p>
+              <p class="type-body item-reveal">{{ block.biography }}</p>
             </section>
 
             <section
@@ -165,9 +165,13 @@ const emit = defineEmits<{ retry: [] }>();
               class="event-detail__section"
             >
               <h2 class="type-title-md">{{ block.title }}</h2>
-              <p class="type-body">{{ block.description }}</p>
+              <p class="type-body item-reveal">{{ block.description }}</p>
               <ol class="event-detail__agenda">
-                <li v-for="item in block.items" :key="item.key">
+                <li
+                  v-for="item in block.items"
+                  :key="item.key"
+                  class="item-reveal"
+                >
                   <time
                     v-if="item.dateTime"
                     class="type-label"
@@ -200,7 +204,9 @@ const emit = defineEmits<{ retry: [] }>();
             >
               <h2 class="type-title-md">{{ block.title }}</h2>
               <ul class="event-detail__list type-body">
-                <li v-for="item in block.items" :key="item">{{ item }}</li>
+                <li v-for="item in block.items" :key="item" class="item-reveal">
+                  {{ item }}
+                </li>
               </ul>
             </section>
 
@@ -227,7 +233,11 @@ const emit = defineEmits<{ retry: [] }>();
                   'event-detail__media--pair': block.items.length === 2,
                 }"
               >
-                <figure v-for="item in block.items" :key="item.key">
+                <figure
+                  v-for="item in block.items"
+                  :key="item.key"
+                  class="item-reveal"
+                >
                   <img
                     :src="item.image.src"
                     :alt="item.image.alt"
@@ -407,7 +417,8 @@ const emit = defineEmits<{ retry: [] }>();
   color: #625a51;
 }
 .event-detail__quote {
-  padding: 72px clamp(48px, 7vw, 104px);
+  padding: var(--detail-content-padding-block)
+    var(--detail-content-padding-inline);
   margin: 0;
   border-bottom: 1px solid rgb(56 52 46 / 24%);
 }
@@ -485,34 +496,30 @@ const emit = defineEmits<{ retry: [] }>();
   }
 }
 
-@media (max-width: 1023px) {
-  .event-detail__hero {
-    grid-template-columns: 1fr;
-    min-height: auto;
+@media (max-width: 1024px) {
+  .event-detail__section > p {
+    max-width: none;
   }
   .event-detail__layout {
     display: block;
   }
-  .event-detail__facts {
-    border-bottom: 1px solid rgb(56 52 46 / 24%);
-  }
   .event-detail__facts-inner {
     position: static;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(1, minmax(0, 1fr));
   }
   .event-detail__fact:nth-child(odd) {
-    border-right: 1px solid rgb(56 52 46 / 24%);
+    border-right: 0;
   }
   .event-detail__action-wrap {
     grid-column: 1 / -1;
   }
-  .event-detail__section {
-    padding: var(--detail-content-padding-block)
-      var(--detail-content-padding-inline);
-  }
-  .event-detail__quote {
-    padding: 64px var(--page-gutter-mobile);
+}
+
+@media (max-width: 1023px) {
+  .event-detail__hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
   }
   .event-detail__agenda li {
     grid-template-columns: 88px minmax(0, 1fr);

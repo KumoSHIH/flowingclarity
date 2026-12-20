@@ -37,6 +37,7 @@ const emit = defineEmits<{
 }>();
 
 const resultsHeading = ref<HTMLElement | null>(null);
+const articleResults = ref<HTMLElement | null>(null);
 const mounted = ref(false);
 const orderedCategories = computed(() =>
   props.content.categories.toSorted(
@@ -130,9 +131,12 @@ function formatDate(value: string): string {
 
 watch(
   () => [props.page, props.category, props.tags.join(",")] as const,
-  async () => {
+  async ([page], [previousPage]) => {
     if (!mounted.value) return;
     await nextTick();
+    if (page !== previousPage) {
+      articleResults.value?.scrollIntoView({ block: "start" });
+    }
     resultsHeading.value?.focus({ preventScroll: true });
   },
 );
@@ -211,6 +215,7 @@ onMounted(() => {
     </form>
 
     <section
+      ref="articleResults"
       class="article-results"
       aria-labelledby="article-results-heading"
       :aria-busy="status === 'loading'"
@@ -264,7 +269,7 @@ onMounted(() => {
           <li
             v-for="article in pagination.items"
             :key="article.id"
-            class="article-entry"
+            class="article-entry item-reveal"
           >
             <a :href="getArticlePath(article.slug)" class="article-entry__link">
               <div v-if="article.coverImage" class="article-entry__media">
@@ -599,6 +604,7 @@ onMounted(() => {
 
 .article-results {
   margin-top: clamp(34px, 4vw, 58px);
+  scroll-margin-top: calc(var(--home-header-height) + 32px);
 }
 
 .article-results__header {
@@ -829,22 +835,18 @@ onMounted(() => {
   overflow-wrap: anywhere;
 }
 
-.article-entry h3::after {
-  display: block;
-  width: 26px;
-  height: 1px;
-  margin-top: 10px;
-  background: var(--color-clay);
-  content: "";
-}
-
 .article-entry__excerpt {
+  display: -webkit-box;
   margin: 12px 0 0;
+  overflow: hidden;
   color: color-mix(in srgb, var(--color-muted) 86%, var(--color-ink));
   font-size: var(--type-body-size);
   line-height: var(--type-body-leading);
   letter-spacing: var(--type-body-tracking);
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 .article-entry__action {

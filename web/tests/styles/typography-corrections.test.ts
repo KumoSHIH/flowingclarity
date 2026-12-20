@@ -18,6 +18,17 @@ const read = (relativePath: string) => (
 )
 
 describe('shared typography corrections', () => {
+  it('uses one responsive reading width for every plain-text article section', () => {
+    const component = read('../../app/components/ArticleDetail.vue')
+    const textSectionRule = component.match(/\.article-section--text \{([\s\S]*?)\}/)?.[1]
+    const mobileRules = component.match(/@media \(max-width: 1023px\) \{([\s\S]*)\n\}/)?.[1]
+
+    expect(component).toContain('--article-reading-width: 900px;')
+    expect(textSectionRule).toContain('width: min(100%, var(--article-reading-width));')
+    expect(textSectionRule).toContain('margin-inline: auto;')
+    expect(mobileRules).not.toContain('.article-section--text')
+  })
+
   it('uses fixed desktop and mobile font sizes instead of font-size clamps', () => {
     for (const path of sourceFiles(appRoot)) {
       const source = readFileSync(path, 'utf8')
@@ -72,8 +83,9 @@ describe('shared typography corrections', () => {
 
   it('centralizes detail typography in semantic role tokens', () => {
     const stylesheet = read('../../app/assets/css/main.css')
+    const articleDetail = read('../../app/components/ArticleDetail.vue')
     const migratedComponents = [
-      read('../../app/components/ArticleDetail.vue'),
+      articleDetail,
       read('../../app/components/ArticleRichTextContent.vue'),
       read('../../app/components/EventDetail.vue'),
       read('../../app/components/SessionDetail.vue'),
@@ -91,6 +103,10 @@ describe('shared typography corrections', () => {
     expect(stylesheet).toContain('--detail-hero-title-size: var(--type-title-xl-size);')
     expect(stylesheet).toContain('--detail-section-title-size: var(--type-title-md-size);')
     expect(stylesheet).toContain('--detail-body-size: var(--type-body-size);')
+    expect(articleDetail).toMatch(/\.article-detail \{[\s\S]*?--type-title-xl-size: 48px;/)
+    expect(articleDetail).toMatch(/@media \(max-width: 1023px\) \{[\s\S]*?\.article-detail \{[\s\S]*?--type-title-xl-size: 30px;/)
+    expect(articleDetail).toMatch(/<h1 class="type-title-xl">/)
+    expect(articleDetail).not.toMatch(/<h1[^>]*\bstyle=/)
 
     for (const component of migratedComponents) {
       expect(component).not.toMatch(/font-size:\s*var\(--detail-(?:hero-title|summary|section-title|body)-size\)/)

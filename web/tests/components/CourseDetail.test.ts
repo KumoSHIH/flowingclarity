@@ -57,6 +57,27 @@ describe("CourseDetail", () => {
     expect(wrapper.get(".course-video__status").text()).toBe("課程影片待上架");
   });
 
+  it("opens approved external registration actions in a protected new tab", async () => {
+    const content = structuredClone(courseDetailFixture);
+    content.hero.actionUrl = "https://example.com/course-registration";
+    content.registration.actionUrl = "https://example.com/course-registration";
+
+    const wrapper = mount(CourseDetail, {
+      props: { content },
+      global: { stubs: { NuxtLink: nuxtLinkStub } },
+    });
+    await wrapper.vm.$nextTick();
+
+    const actions = wrapper.findAll('a.button-primary[href="https://example.com/course-registration"]');
+    expect(actions).toHaveLength(2);
+    for (const action of actions) {
+      expect(action.attributes()).toMatchObject({
+        target: "_blank",
+        rel: "noopener noreferrer",
+      });
+    }
+  });
+
   it("constrains a portrait banner image without changing its aspect ratio", async () => {
     const content = structuredClone(courseDetailFixture);
     content.hero.image = {

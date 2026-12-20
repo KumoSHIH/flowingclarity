@@ -21,7 +21,7 @@
 | `title-lg` | 總覽頁與一般頁面標題 | `56px` | `42px` | `400`／`1.2`／`0.04em` |
 | `title-xl` | 首屏與內容詳情主標題 | `72px` | `42px` | `400`／`1.22`／`0.025em` |
 
-主要按鈕是元件專屬角色；大型按鈕維持桌面 `18px`、手機 `14px`，小型按鈕為桌面 `16px`、手機 `14px`，兩者字重皆為 `400`、字距皆為 `0.1em`，不納入通用文字角色。既有 `--detail-hero-title-size`、`--detail-summary-size`、`--detail-section-title-size`、`--detail-body-size` 保留為相容別名，實際值改由 `--type-*` token 提供；新元件不得直接新增另一組詳情字級。
+主要按鈕是元件專屬角色；大型按鈕維持桌面 `18px`、手機 `14px`，小型按鈕為桌面 `16px`、手機 `14px`，兩者字重皆為 `400`、字距皆為 `0.1em`，不納入通用文字角色。既有 `--detail-hero-title-size`、`--detail-summary-size`、`--detail-section-title-size`、`--detail-body-size` 保留為相容別名，實際值改由 `--type-*` token 提供；新元件不得直接新增另一組詳情字級。文章內頁 `h1` 是經確認的例外：保留 `.type-title-xl` 角色並以 scoped CSS 在 `.article-detail` 覆寫為桌機 `48px`、`<= 1023px` 為 `30px`，不得使用 inline style 或改動全站 `title-xl` token 影響其他頁面。
 
 目前淺色 Banner Story 欄的標題與敘述繼承 `#38342e`，背景為 `#e8dfd2`；深色表面使用 `#f7f6f4`，次要文字使用 `#d8c7b8`。一般區塊標題不直接沿用首屏字級。
 
@@ -45,7 +45,7 @@
 
 小型主要按鈕加上 `.button-primary--small`，寬度 `170px`、最小高度 `56px`、左右內距 `24px`，桌機字級 `16px`、手機字級 `14px`；其餘配色、箭頭、hover、focus、disabled 與 reduced-motion 全部繼承大型按鈕。小型按鈕用於活動、課程等內容清單的詳情操作，hero 與詳情頁主要轉換仍使用大型按鈕。
 
-導向目的地使用 `<a href>`；執行操作使用 `<button>`。沒有有效目的地的主要行動使用原生 disabled button，不以無效連結模擬。Loading 與 pressed 變體尚未定義；有使用案例時再補齊。父容器決定按鈕外距，共用按鈕管理自身寬度、外觀、內距與互動狀態。
+導向目的地使用 `<a href>`；執行操作使用 `<button>`。沒有有效目的地的主要行動使用原生 disabled button，不以無效連結模擬。所有站外 HTTP(S) 連結使用 `target="_blank"` 與 `rel="noopener noreferrer"`；站內相對路徑、頁內錨點、`mailto:` 與 `tel:` 不套用新視窗。CMS 動態目的地統一由 `shared/utils/externalLinks.ts` 判斷。Loading 與 pressed 變體尚未定義；有使用案例時再補齊。父容器決定按鈕外距，共用按鈕管理自身寬度、外觀、內距與互動狀態。
 
 ## 套用與驗收
 
@@ -53,6 +53,8 @@
 2. 共用數值及 `.type-*` class 集中於 `web/app/assets/css/main.css`；其他頁面以加入語意 class 的方式逐步採用，不直接依標籤名稱修改所有 `h1`、`p` 或 `a`。目前沒有另建 Vue 按鈕元件。
 3. 套用時驗證桌面、手機、斷點及長文案：不得裁切、重疊或水平溢位；鍵盤焦點可見，連結及操作行為正確。
 4. 2026-10-23 已完成 Chrome 桌機、平板與手機檢視；配色對比、文字放大、實體裝置與螢幕閱讀器仍待後續驗收。
+
+2026-10-28 完成全前台外部連結行為盤點：既有活動報名、社群、地圖與執行師預約維持安全新視窗；補齊首頁主 CTA、課程詳情報名 CTA、About 富文字及文章富文字。站外 HTTP(S) 目的地統一透過共用 helper 取得 `_blank` 與 `noopener noreferrer`，站內路徑、頁內錨點、Email 與電話維持原行為；另以全元件靜態稽核防止新視窗連結缺少安全屬性。受影響連結行為與全元件安全稽核共 9 檔／88 項測試、Web typecheck、production build、Impeccable detector 與 `git diff --check` 通過。Web 全套 55 檔／360 項中有 358 項通過；兩項既有失敗分別是 `CourseDetail.vue` 帶領者圖片缺少 loading／decoding，以及 `SessionDetail.vue` 手動列間距與舊樣式測試不一致，皆不屬本次連結修改。瀏覽器服務仍不可用，因此實際新視窗點擊驗收待補；本次未修改 CMS schema 或遠端內容。
 
 ## 共用 CSS 用法
 
@@ -107,11 +109,17 @@ Footer 採主色 bark（`#766254`）表面與 paper 文字，保留 2.4px 連結
 
 實際瀏覽器已於首頁驗證 1440 × 900 與 390 × 844：頂端按鈕數量為 0，捲動 700px 後各顯示一個按鈕，尺寸分別為 56px 與 52px，焦點外框為 2px，頁面無水平溢位；點擊後 `scrollY` 回到 0 且按鈕隱藏。元件測試另覆蓋 480px 顯示邊界、accessible name、smooth scrolling、reduced motion 與 listener cleanup；Web 34 個測試檔共 190 項、typecheck、production build 及 `git diff --check` 通過，Impeccable detector 為 0 項。實體觸控裝置及螢幕閱讀器尚未執行，不記為已完成。
 
-## 全站內容進場動畫
+## 全站首次顯示與動態原則
 
-狀態：2026-10-26 已在 `app.vue` 掛載共用 `useRevealMotion`。正式頁面的標題、段落、圖片／畫布、卡片、清單、表格、表單、內容導覽與操作在客戶端掛載前先進入 `pending` 並設定 `opacity: 0`，首次進入 viewport 後才播放至 `1`；巢狀內容以最外層語意單元為主，避免卡片及其每個子元素重複動畫。所有內容使用 `800ms` 純淡入，相鄰元素延遲上限 `24ms`；reduced motion 使用較短的 `300ms` 淡入。
+狀態：2026-10-28 已從 `app.vue` 移除共用 `useRevealMotion`，並刪除其 Intersection Observer、Mutation Observer、掛載前 inline `opacity: 0` 與共用淡入。原因是 SSR 內容在 hydration 前可見、掛載時轉透明、再淡入，會讓首頁、總覽及詳情頁的首次顯示出現閃動；大量巢狀目標也會增加不必要的全站觀察成本。
 
-SSR 與無 JavaScript 狀態不輸出隱藏樣式；客戶端在 observer 註冊前才設定 opacity 0。Intersection Observer 觸發後解除 inline opacity，由 Web Animations API 以 backwards fill 從 0 播放至 1；若動畫 API 不可用則立即恢復可見。Mutation Observer 會接續處理 API 狀態切換及路由後新增的節點，卸載時中止 observer 與未完成動畫。動畫單元測試 3 項、typecheck 與 production build 通過；全套 324 項中 323 項通過，唯一失敗仍是既有課程詳情 `.course-intro` 高度契約。Computer Use 無可用瀏覽器，桌機、手機、快速捲動及實體 reduced-motion 視覺驗收仍待補；下一階段應於 1440px、390px 與 reduced-motion 各抽驗首頁、總覽及詳情頁。
+2026-11-08 更新為兩種進場：所有路由的 `<main>` 由 SSR 直接輸出 `.page-intro`，首屏主要內容播放一次 `450ms` CSS 淡入；首屏以下由 `useViewportReveal` 偵測 `.section-reveal` 與 `.item-reveal` 進入視窗，再啟動一次 `450ms` CSS 動畫。動畫完整從 `opacity: 0` 變為 `opacity: 1`，不加入位移或裁切，不再以 scroll progress 對應透明度。
+
+`.section-reveal` 用於主要語意章節；`.item-reveal` 用於活動列、執行師名錄、卡片、段落及內容清單。只有掛載時位於視窗下方的元素會被標記為 pending；進入 8% 且距視窗底部 4% 時開始播放。相鄰第 2、3 項分別延後 `60ms`、`120ms`。首屏內或已捲過的內容不會在 hydration 後被隱藏；停用 JavaScript、不支援 Intersection Observer 與 reduced-motion 環境直接保持可見。控制項不使用進場標記，也不使用 Mutation Observer。
+
+同一內容樹不得在祖先使用 `.section-reveal`、子項再使用 `.item-reveal`，也不得巢狀使用兩層 `.item-reveal`。需要逐項播放時，外層保持可見，只標記實際閱讀單元；沒有逐項動畫的獨立圖片、引言、影片或結尾區塊才使用 `.section-reveal`。文章總覽、首頁下方四區、About、文章正文、課程分類與大部分詳情區塊、活動詳情及執行師詳情均依此規則移除外層動畫。
+
+本輪已標記首頁下方內容、About 內容、文章結果／正文／延伸閱讀、課程分類與詳情內容、活動總覽／詳情，以及執行師總覽／詳情，並完成全站父子動畫疊加稽核。只有文章滿版圖片、課程引言、課程影片與課程總覽結尾保留整區淡入；其餘有逐項內容的外層均保持可見。後續再將 scroll progress 動畫改為進入視窗後才播放的完整 `0 → 1` 時間動畫。動效結構與觸發回歸 50 項、typecheck、production build 及 `git diff --check` 通過；Web 全套 409 項中 407 項通過，兩項既有失敗仍為課程圖片標籤解析與執行師舊樣式斷言。瀏覽器控制服務無法啟動，實際捲動節奏、回捲行為、窄版與 reduced-motion 視覺仍待人工確認。
 
 ### 既有抽取驗證
 

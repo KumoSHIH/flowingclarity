@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 interface CarouselImage {
   src: string;
@@ -47,7 +47,7 @@ let observer: IntersectionObserver | undefined;
 let motionQuery: MediaQueryList | undefined;
 let mounted = false;
 
-const AUTOPLAY_DELAY_MS = 2_500;
+const AUTOPLAY_DELAY_MS = 3_000;
 const SLIDE_TRANSITION_MS = 2_000;
 const DRAG_THRESHOLD_PX = 48;
 
@@ -134,7 +134,7 @@ function startTransitionTimer() {
   transitionTimer = setTimeout(finishTrackTransition, SLIDE_TRANSITION_MS + 50);
 }
 
-function finishTrackTransition() {
+async function finishTrackTransition() {
   if (transitionTimer) clearTimeout(transitionTimer);
   transitionTimer = undefined;
   if (props.items.length < 2) {
@@ -149,9 +149,12 @@ function finishTrackTransition() {
 
   transitionEnabled.value = false;
   visualIndex.value = visualIndex.value === 0 ? props.items.length : 1;
+  await nextTick();
   requestAnimationFrame(() => {
-    transitionEnabled.value = true;
-    transitionRunning.value = false;
+    requestAnimationFrame(() => {
+      transitionEnabled.value = true;
+      transitionRunning.value = false;
+    });
   });
 }
 

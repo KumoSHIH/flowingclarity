@@ -26,6 +26,8 @@ describe('article overview', () => {
     expect(wrapper.get('.article-categories [aria-current="page"]').text()).toBe('全部文章')
     expect(wrapper.findAll('.article-tags input[type="checkbox"]')).toHaveLength(5)
     expect(wrapper.findAll('.article-entry')).toHaveLength(8)
+    expect(wrapper.get('.article-results').classes()).not.toContain('section-reveal')
+    expect(wrapper.findAll('.article-entry').every(entry => entry.classes().includes('item-reveal'))).toBe(true)
     expect(wrapper.get('.article-results__header p').text()).toContain('共 24 篇文章')
     expect(wrapper.get('.article-entry time').text()).toBe('2026.10.08')
     expect(wrapper.get('.article-entry a').attributes('href')).toBe('/articles/prototype-article-01')
@@ -81,7 +83,9 @@ describe('article overview', () => {
     }, 1])
   })
 
-  it('normalizes out-of-range pages and focuses results after controlled navigation', async () => {
+  it('normalizes out-of-range pages, scrolls to the article start, and focuses results after controlled navigation', async () => {
+    const scrollIntoView = vi.fn()
+    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(scrollIntoView)
     const wrapper = mount(ArticleOverview, {
       attachTo: document.body,
       props: { content: articleOverviewFixture, page: 99 },
@@ -93,6 +97,7 @@ describe('article overview', () => {
 
     await wrapper.setProps({ page: 2 })
     await wrapper.vm.$nextTick()
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' })
     expect(document.activeElement).toBe(wrapper.get('#article-results-heading').element)
     wrapper.unmount()
   })

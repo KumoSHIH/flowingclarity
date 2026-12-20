@@ -23,7 +23,7 @@ useSeoMeta({
   <div class="about-page mx-auto min-h-screen max-w-[1920px] overflow-clip font-sans">
     <SiteHeader always-visible :settings="settings" current-path="/about" />
 
-    <main>
+    <main class="page-intro">
       <AboutOverview :content="content" :status="aboutStatus" @retry="refresh" />
     </main>
 

@@ -107,6 +107,66 @@
   --control-focus-offset: 6px;
 }
 
+@keyframes page-intro-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes section-reveal {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.page-intro {
+  animation: page-intro-fade 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.section-reveal,
+.item-reveal {
+  opacity: 1;
+}
+
+.section-reveal[data-reveal-state="pending"],
+.item-reveal[data-reveal-state="pending"] {
+  opacity: 0;
+}
+
+.section-reveal[data-reveal-state="playing"],
+.item-reveal[data-reveal-state="playing"] {
+  animation: section-reveal 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.item-reveal:nth-child(3n + 2)[data-reveal-state="playing"] {
+  animation-delay: 60ms;
+}
+
+.item-reveal:nth-child(3n + 3)[data-reveal-state="playing"] {
+  animation-delay: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-intro,
+  .section-reveal,
+  .item-reveal {
+    animation: none;
+  }
+
+  .section-reveal,
+  .item-reveal {
+    opacity: 1;
+  }
+}
+
 @layer components {
   .type-meta {
     font-family: var(--font-sans);
@@ -275,7 +335,7 @@
     --detail-hero-padding-block-start: 68px;
     --detail-hero-padding-block-end: 76px;
     --detail-hero-padding-inline: var(--page-gutter-mobile);
-    --detail-content-padding-block: 64px;
+    --detail-content-padding-block: 45px;
     --detail-content-padding-inline: var(--page-gutter-mobile);
     --detail-rail-row-padding: 22px var(--page-gutter-mobile);
     --detail-rail-action-padding: 24px var(--page-gutter-mobile);

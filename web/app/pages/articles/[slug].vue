@@ -78,7 +78,7 @@ useHead(() => ({
     class="article-detail-page mx-auto min-h-screen max-w-[1920px] overflow-clip font-sans"
   >
     <SiteHeader always-visible :settings="settings" current-path="/articles" />
-    <main>
+    <main class="page-intro">
       <ArticleDetail :content="content" :status="status" @retry="refresh" />
     </main>
     <SiteFooter

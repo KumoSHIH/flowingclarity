@@ -9,6 +9,10 @@ import {
   parseHomeBanner,
   type HomeBannerContent,
 } from "#shared/utils/homeBanner";
+import {
+  externalLinkRel,
+  externalLinkTarget,
+} from "#shared/utils/externalLinks";
 
 const props = defineProps<{
   banner?: HomeBannerContent | null;
@@ -143,7 +147,12 @@ function selectCategory(id: string, event: MouseEvent) {
           }}</span>
         </h1>
         <p class="lead-text">{{ content.summary }}</p>
-        <a class="hero-cta button-primary" :href="content.buttonLink">
+        <a
+          class="hero-cta button-primary"
+          :href="content.buttonLink"
+          :target="externalLinkTarget(content.buttonLink)"
+          :rel="externalLinkRel(content.buttonLink)"
+        >
           <span>{{ content.buttonText }}</span>
           <svg
             class="button-primary__icon"

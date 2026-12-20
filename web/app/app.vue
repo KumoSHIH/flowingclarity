@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRevealMotion } from './composables/useRevealMotion'
-
-const appRoot = ref<HTMLElement>()
-
-useRevealMotion(appRoot)
+useViewportReveal()
 
 useHead({
   htmlAttrs: { lang: 'zh-Hant' },
@@ -26,7 +21,7 @@ useHead({
 </script>
 
 <template>
-  <div ref="appRoot">
+  <div>
     <NuxtRouteAnnouncer />
     <NuxtPage />
     <GoTopButton />

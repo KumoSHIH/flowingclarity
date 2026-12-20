@@ -55,7 +55,7 @@ describe("article detail", () => {
     expect(wrapper.findAll("h1")).toHaveLength(1);
   });
 
-  it("moves the related-article track with bounded controls and live feedback", async () => {
+  it("moves the related-article track with bounded controls and live feedback without position chrome", async () => {
     const wrapper = mountDetail();
     await wrapper.vm.$nextTick();
     const controls = wrapper.findAll(".article-related__controls button");
@@ -64,15 +64,12 @@ describe("article detail", () => {
     expect(wrapper.get('[aria-live="polite"]').text()).toBe("");
     expect(controls[0]!.attributes("disabled")).toBeDefined();
     expect(controls[1]!.attributes("disabled")).toBeUndefined();
-    expect(wrapper.get(".article-related__position").text()).toBe("01–01 / 05");
+    expect(wrapper.find(".article-related__position").exists()).toBe(false);
+    expect(wrapper.find(".article-related__progress").exists()).toBe(false);
     await controls[1]!.trigger("click");
     expect(wrapper.get('[aria-live="polite"]').text()).toBe(
       "目前顯示第 2 篇，共 5 篇",
     );
-    expect(wrapper.get(".article-related__position").text()).toBe("02–02 / 05");
-    expect(
-      wrapper.get(".article-related__progress span").attributes("style"),
-    ).toContain("translateX(100%)");
     expect(
       wrapper.get(".article-related__track").attributes("style"),
     ).toContain("translateX");
@@ -83,28 +80,55 @@ describe("article detail", () => {
     expect(controls[1]!.attributes("disabled")).toBeDefined();
   });
 
-  it("supports deliberate horizontal touch swipes without hijacking vertical reading", async () => {
+  it("drags the full related-article viewport horizontally without hijacking vertical reading", async () => {
     const wrapper = mountDetail();
     await wrapper.vm.$nextTick();
     const viewport = wrapper.get(".article-related__viewport");
 
-    await viewport.trigger("touchstart", {
-      touches: [{ clientX: 260, clientY: 100 }],
+    await viewport.trigger("pointerdown", {
+      pointerId: 1,
+      button: 0,
+      clientX: 260,
+      clientY: 100,
     });
-    await viewport.trigger("touchend", {
-      changedTouches: [{ clientX: 170, clientY: 108 }],
+    await viewport.trigger("pointermove", {
+      pointerId: 1,
+      clientX: 170,
+      clientY: 108,
+    });
+    expect(wrapper.get(".article-related").classes()).toContain("article-related--dragging");
+    expect(wrapper.get(".article-related__track").attributes("style")).toContain("-90px");
+    await viewport.trigger("pointerup", {
+      pointerId: 1,
+      clientX: 170,
+      clientY: 108,
     });
     expect(wrapper.get('[aria-live="polite"]').text()).toBe(
       "目前顯示第 2 篇，共 5 篇",
     );
+    expect(wrapper.get(".article-related").classes()).not.toContain("article-related--dragging");
+    const releaseClick = new MouseEvent("click", { bubbles: true, cancelable: true });
+    expect(wrapper.findAll(".article-related__link")[0]!.element.dispatchEvent(releaseClick)).toBe(false);
 
-    await viewport.trigger("touchstart", {
-      touches: [{ clientX: 170, clientY: 100 }],
+    await viewport.trigger("pointerdown", {
+      pointerId: 2,
+      button: 0,
+      clientX: 170,
+      clientY: 100,
     });
-    await viewport.trigger("touchend", {
-      changedTouches: [{ clientX: 160, clientY: 190 }],
+    await viewport.trigger("pointermove", {
+      pointerId: 2,
+      clientX: 160,
+      clientY: 190,
     });
-    expect(wrapper.get(".article-related__position").text()).toBe("02–02 / 05");
+    await viewport.trigger("pointerup", {
+      pointerId: 2,
+      clientX: 160,
+      clientY: 190,
+    });
+    expect(wrapper.get('[aria-live="polite"]').text()).toBe(
+      "目前顯示第 2 篇，共 5 篇",
+    );
   });
 
   it("keeps only visible carousel links in the enhanced tab order and resets for new content", async () => {
@@ -168,6 +192,42 @@ describe("article detail", () => {
     const spacer = wrapper.get(".article-rich-text__spacer");
     expect(spacer.element.tagName).toBe("P");
     expect(spacer.attributes("aria-hidden")).toBe("true");
+  });
+
+  it("keeps long-form reading content visible without fragment-by-fragment reveal animation", () => {
+    const wrapper = mountDetail();
+
+    expect(wrapper.findAll(".article-body .item-reveal")).toHaveLength(0);
+    expect(wrapper.findAll(".article-body .section-reveal")).toHaveLength(0);
+  });
+
+  it("keeps every plain-text section on the same reading column", () => {
+    const wrapper = mountDetail(longArticleDetailFixture);
+    const sections = wrapper.findAll(".article-section--text");
+
+    expect(sections).toHaveLength(longArticleDetailFixture.body.length);
+  });
+
+  it("opens external rich-text links in a protected new tab while keeping internal links local", () => {
+    const content = structuredClone(articleDetailFixture);
+    const section = content.body.find((item) => item.type === "richTextSection");
+    if (!section || section.type !== "richTextSection") throw new Error("missing rich text section");
+    section.content = [{
+      key: "links",
+      type: "paragraph",
+      text: "外部站點站內課程",
+      segments: [
+        { key: "external", text: "外部站點", href: "https://example.com" },
+        { key: "internal", text: "站內課程", href: "/course" },
+      ],
+    }];
+
+    const wrapper = mountDetail(content);
+    expect(wrapper.get('a[href="https://example.com"]').attributes()).toMatchObject({
+      target: "_blank",
+      rel: "noopener noreferrer",
+    });
+    expect(wrapper.get('a[href="/course"]').attributes("target")).toBeUndefined();
   });
 
   it("renders loading, error retry, and not-found states without fixture fallback", async () => {

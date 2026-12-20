@@ -37,7 +37,13 @@ defineProps<{ content: HomeIntroductionContent }>()
         {{ content.label }}
       </p>
       <div class="type-body mt-7 max-w-[520px] space-y-8 text-muted md:ml-auto">
-        <p v-for="paragraph in content.paragraphs" :key="paragraph">{{ paragraph }}</p>
+        <p
+          v-for="paragraph in content.paragraphs"
+          :key="paragraph"
+          class="item-reveal"
+        >
+          {{ paragraph }}
+        </p>
       </div>
     </div>
   </section>

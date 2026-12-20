@@ -202,10 +202,13 @@ onBeforeUnmount(() => {
         >
           <div class="course-group__heading">
             <h2 :id="`${category.slug}-title`">{{ category.name }}</h2>
-            <p>{{ category.summary }}</p>
+            <p class="item-reveal">{{ category.summary }}</p>
           </div>
 
-          <p v-if="category.courses.length === 0" class="course-group__empty">
+          <p
+            v-if="category.courses.length === 0"
+            class="course-group__empty item-reveal"
+          >
             這個方向目前沒有已發布的課程。
           </p>
 
@@ -215,7 +218,11 @@ onBeforeUnmount(() => {
               :key="`${category.key}-${rowIndex}`"
               class="course-list"
             >
-              <li v-for="course in row" :key="course.slug">
+              <li
+                v-for="course in row"
+                :key="course.slug"
+                class="item-reveal"
+              >
                 <a class="course-item" :href="getCoursePath(course.slug)">
                   <span v-if="course.image" class="course-item__visual">
                     <img
@@ -255,9 +262,24 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <section v-if="content.endingMessage" class="course-ending">
-          <h2>{{ content.endingMessage }}</h2>
-          <a href="#course-directory">回到課程目錄</a>
+        <section
+          v-if="content.endingMessage"
+          class="course-ending section-reveal"
+        >
+          <div>
+            <h2>{{ content.endingMessage }}</h2>
+            <a href="/about#聯絡我們">
+              <span>聯絡我們</span>
+              <svg
+                class="course-ending__icon"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M4 10h11M11 6l4 4-4 4" />
+              </svg>
+            </a>
+          </div>
         </section>
       </template>
     </div>
@@ -497,7 +519,6 @@ onBeforeUnmount(() => {
   line-height: 1.8;
 }
 
-.course-ending,
 .course-state {
   display: grid;
   min-height: calc(100svh - var(--home-header-height));
@@ -507,11 +528,63 @@ onBeforeUnmount(() => {
 }
 
 .course-ending {
+  margin-inline: clamp(28px, 4vw, 72px);
+  margin-bottom: clamp(72px, 8vw, 120px);
+  margin-top: 100px;
+  min-height: 450px;
   color: var(--color-ink);
   background: var(--color-saffron);
 }
 
-.course-ending h2,
+.course-ending > div {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 96px clamp(42px, 7vw, 112px);
+}
+
+.course-ending h2 {
+  max-width: 15em;
+  margin: 0 0 60px;
+  font-family: var(--font-display);
+  font-size: var(--type-title-lg-size);
+  font-weight: var(--type-title-lg-weight);
+  line-height: var(--type-title-lg-leading);
+  letter-spacing: var(--type-title-lg-tracking);
+}
+
+.course-ending a {
+  display: inline-flex;
+  min-width: min(230px, 100%);
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border-bottom: 1px solid currentColor;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+}
+
+.course-ending__icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  transition: transform 180ms ease;
+}
+
+.course-ending a:is(:hover, :focus-visible) .course-ending__icon {
+  transform: translateX(4px);
+}
+
 .course-state h2 {
   margin: 0 0 38px;
   font-family: var(--font-display);
@@ -521,7 +594,6 @@ onBeforeUnmount(() => {
   letter-spacing: var(--type-title-xl-tracking);
 }
 
-.course-ending a,
 .course-state button {
   display: inline-flex;
   min-width: min(230px, 100%);
@@ -618,10 +690,35 @@ onBeforeUnmount(() => {
     height: clamp(340px, 72vw, 430px);
   }
 
-  .course-ending,
   .course-state {
-    min-height: 68svh;
     padding-inline: var(--page-gutter-mobile);
+  }
+
+  .course-ending,
+  .course-ending > div {
+    min-height: unset;
+  }
+
+  .course-ending {
+    margin-inline: var(--page-gutter-mobile);
+    margin-bottom: 64px;
+    margin-top: 50px;
+  }
+
+  .course-ending > div {
+    padding: 96px var(--page-gutter-mobile);
+  }
+}
+
+@media (max-width: 767px) {
+  .course-ending > div {
+    padding-block: 40px;
+  }
+  .course-ending h2 {
+    font-size: var(--type-title-md-size);
+    font-weight: var(--type-title-md-weight);
+    line-height: var(--type-title-md-leading);
+    letter-spacing: var(--type-title-md-tracking);
   }
 }
 
@@ -638,7 +735,8 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .course-directory__index a,
   .course-list li,
-  .course-item__visual img {
+  .course-item__visual img,
+  .course-ending__icon {
     transition: none;
   }
 

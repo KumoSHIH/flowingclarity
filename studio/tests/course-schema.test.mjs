@@ -138,6 +138,10 @@ test('course content types are registered with their required semantic fields', 
       'courseDetailCarousel',
     ],
   )
+  assert.equal(
+    courseDetailContent.fields.find(({ name }) => name === 'relatedArticles').of[0].weak,
+    true,
+  )
   assert.deepEqual(
     courseDetailGallery.fields.find(({ name }) => name === 'layout').options.list.map(({ value }) => value),
     ['collage', 'stages', 'weave', 'folio', 'dossier'],

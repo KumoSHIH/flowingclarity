@@ -37,6 +37,7 @@ test('article schemas expose the approved semantic contract', () => {
   const relatedArticles = article.fields.find(({ name }) => name === 'relatedArticles')
   assert.equal(relatedArticles.of[0].title, '推薦文章')
   assert.equal(relatedArticles.of[0].to[0].type, 'article')
+  assert.equal(relatedArticles.of[0].weak, true)
   assert.equal(relatedArticles.of[0].options.disableNew, true)
   assert.equal(relatedArticles.of[0].options.filter, relatedArticleReferenceFilter)
   assert.equal(article.preview.select.subtitle, 'category.name')

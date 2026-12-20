@@ -82,7 +82,7 @@ useHead({ title: '個案諮詢｜Flowing Clarity' })
   <div class="session-page mx-auto min-h-screen max-w-[1920px] overflow-clip font-sans">
     <SiteHeader always-visible :settings="settings" current-path="/session" />
 
-    <main>
+    <main class="page-intro">
       <SessionOverview
         :content="content"
         :status="overviewStatus"

@@ -6,9 +6,15 @@ const props = withDefaults(defineProps<{
   items: RelatedArticleItem[];
   title?: string;
   idBase?: string;
+  showPosition?: boolean;
+  showProgress?: boolean;
+  pointerDrag?: boolean;
 }>(), {
   title: "延伸閱讀",
   idBase: "related-articles",
+  showPosition: true,
+  showProgress: true,
+  pointerDrag: false,
 });
 
 const currentSlide = ref(0);
@@ -16,11 +22,15 @@ const visibleCount = ref(3);
 const hasMoved = ref(false);
 const isEnhanced = ref(false);
 const swipeStart = ref<{ x: number; y: number }>();
+const pointerStart = ref<{ id: number; x: number; y: number }>();
+const dragOffset = ref(0);
+const isDragging = ref(false);
+const suppressNextClick = ref(false);
 const maxSlide = computed(() => Math.max(0, props.items.length - visibleCount.value));
 const trackStyle = computed(() => ({
   "--visible": String(visibleCount.value),
   transform: isEnhanced.value
-    ? `translateX(calc(-${currentSlide.value} * (100% + 30px) / ${visibleCount.value}))`
+    ? `translateX(calc(-${currentSlide.value} * (100% + 30px) / ${visibleCount.value} + ${dragOffset.value}px))`
     : undefined,
 }));
 const liveMessage = computed(() => hasMoved.value && props.items.length
@@ -44,7 +54,9 @@ function updateVisibleCount() {
 }
 
 function move(direction: -1 | 1) {
-  currentSlide.value = Math.min(maxSlide.value, Math.max(0, currentSlide.value + direction));
+  const nextSlide = Math.min(maxSlide.value, Math.max(0, currentSlide.value + direction));
+  if (nextSlide === currentSlide.value) return;
+  currentSlide.value = nextSlide;
   hasMoved.value = true;
 }
 
@@ -53,11 +65,13 @@ function isVisible(index: number) {
 }
 
 function beginSwipe(event: TouchEvent) {
+  if (props.pointerDrag) return;
   const touch = event.touches[0];
   swipeStart.value = touch ? { x: touch.clientX, y: touch.clientY } : undefined;
 }
 
 function endSwipe(event: TouchEvent) {
+  if (props.pointerDrag) return;
   const start = swipeStart.value;
   const touch = event.changedTouches[0];
   swipeStart.value = undefined;
@@ -66,6 +80,59 @@ function endSwipe(event: TouchEvent) {
   const deltaY = touch.clientY - start.y;
   if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.25) return;
   move(deltaX > 0 ? -1 : 1);
+}
+
+function beginPointerDrag(event: PointerEvent) {
+  if (!props.pointerDrag || maxSlide.value === 0 || event.button !== 0) return;
+  pointerStart.value = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  dragOffset.value = 0;
+  isDragging.value = false;
+  suppressNextClick.value = false;
+}
+
+function updatePointerDrag(event: PointerEvent) {
+  const start = pointerStart.value;
+  if (!start || start.id !== event.pointerId) return;
+
+  const deltaX = event.clientX - start.x;
+  const deltaY = event.clientY - start.y;
+  if (!isDragging.value) {
+    if (Math.abs(deltaX) < 8 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.25) return;
+    isDragging.value = true;
+    suppressNextClick.value = true;
+    (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+  }
+
+  event.preventDefault();
+  const isPastStart = currentSlide.value === 0 && deltaX > 0;
+  const isPastEnd = currentSlide.value === maxSlide.value && deltaX < 0;
+  dragOffset.value = isPastStart || isPastEnd ? deltaX * 0.22 : deltaX;
+}
+
+function finishPointerDrag(event: PointerEvent, cancelled = false) {
+  const start = pointerStart.value;
+  if (!start || start.id !== event.pointerId) return;
+
+  const deltaX = event.clientX - start.x;
+  const deltaY = event.clientY - start.y;
+  const shouldMove = !cancelled
+    && isDragging.value
+    && Math.abs(deltaX) >= 48
+    && Math.abs(deltaX) > Math.abs(deltaY) * 1.25;
+
+  pointerStart.value = undefined;
+  dragOffset.value = 0;
+  isDragging.value = false;
+  const target = event.currentTarget as HTMLElement;
+  if (target.hasPointerCapture?.(event.pointerId)) target.releasePointerCapture(event.pointerId);
+  if (shouldMove) move(deltaX > 0 ? -1 : 1);
+}
+
+function handleViewportClick(event: MouseEvent) {
+  if (!suppressNextClick.value) return;
+  event.preventDefault();
+  event.stopPropagation();
+  suppressNextClick.value = false;
 }
 
 onMounted(() => {
@@ -84,13 +151,17 @@ watch(() => props.items.map(item => item.id).join("|"), () => {
   <section
     v-if="items.length"
     class="article-related"
-    :class="{ 'article-related--enhanced': isEnhanced }"
+    :class="{
+      'article-related--enhanced': isEnhanced,
+      'article-related--draggable': pointerDrag && maxSlide > 0,
+      'article-related--dragging': isDragging,
+    }"
     :aria-labelledby="`${idBase}-title`"
   >
     <header>
       <h2 :id="`${idBase}-title`" class="type-title-md">{{ title }}</h2>
       <div v-if="isEnhanced && maxSlide > 0" class="article-related__tools">
-        <span class="article-related__position type-label" aria-hidden="true">{{ rangeLabel }}</span>
+        <span v-if="showPosition" class="article-related__position type-label" aria-hidden="true">{{ rangeLabel }}</span>
         <div class="article-related__controls">
           <button type="button" aria-label="上一篇相關文章" :aria-controls="`${idBase}-track`" :disabled="currentSlide === 0" @click="move(-1)">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7" /></svg>
@@ -102,9 +173,20 @@ watch(() => props.items.map(item => item.id).join("|"), () => {
       </div>
     </header>
     <p class="sr-only" aria-live="polite">{{ liveMessage }}</p>
-    <div class="article-related__viewport" @touchstart.passive="beginSwipe" @touchend.passive="endSwipe" @touchcancel="swipeStart = undefined">
+    <div
+      class="article-related__viewport"
+      @click.capture="handleViewportClick"
+      @dragstart.prevent
+      @pointerdown="beginPointerDrag"
+      @pointermove="updatePointerDrag"
+      @pointerup="finishPointerDrag"
+      @pointercancel="finishPointerDrag($event, true)"
+      @touchstart.passive="beginSwipe"
+      @touchend.passive="endSwipe"
+      @touchcancel="swipeStart = undefined"
+    >
       <ul :id="`${idBase}-track`" class="article-related__track" :style="trackStyle">
-        <li v-for="(article, index) in items" :key="article.id" :aria-hidden="isEnhanced && !isVisible(index) ? 'true' : undefined">
+        <li v-for="(article, index) in items" :key="article.id" class="item-reveal" :aria-hidden="isEnhanced && !isVisible(index) ? 'true' : undefined">
           <NuxtLink class="article-related__link" :to="`/articles/${article.slug}`" :tabindex="isEnhanced && !isVisible(index) ? -1 : undefined">
             <span class="article-related__media">
               <img
@@ -112,6 +194,7 @@ watch(() => props.items.map(item => item.id).join("|"), () => {
                 :alt="article.coverImage.alt"
                 :width="article.coverImage.width"
                 :height="article.coverImage.height"
+                draggable="false"
                 loading="lazy"
                 decoding="async"
               >
@@ -124,7 +207,7 @@ watch(() => props.items.map(item => item.id).join("|"), () => {
         </li>
       </ul>
     </div>
-    <div v-if="isEnhanced && maxSlide > 0" class="article-related__progress" aria-hidden="true"><span :style="progressStyle" /></div>
+    <div v-if="showProgress && isEnhanced && maxSlide > 0" class="article-related__progress" aria-hidden="true"><span :style="progressStyle" /></div>
   </section>
 </template>
 
@@ -140,6 +223,7 @@ watch(() => props.items.map(item => item.id).join("|"), () => {
 .article-related__controls button:not(:disabled):active { transform: scale(.94); }.article-related__controls button:disabled { opacity: .35; cursor: not-allowed; }
 .article-related__viewport { overflow: visible; }.article-related__track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; padding: 0; margin: 0; list-style: none; }
 .article-related--enhanced .article-related__viewport { overflow: clip; }.article-related--enhanced .article-related__track { display: flex; grid-template-columns: none; transition: transform 1500ms cubic-bezier(.22, 1, .36, 1); }
+.article-related--draggable .article-related__viewport { cursor: grab; touch-action: pan-y; }.article-related--dragging .article-related__viewport { cursor: grabbing; user-select: none; }.article-related--dragging .article-related__track { transition: none; }
 .article-related--enhanced .article-related__track > li { min-width: calc((100% - (var(--visible) - 1) * 30px) / var(--visible)); flex: 0 0 calc((100% - (var(--visible) - 1) * 30px) / var(--visible)); }
 .article-related__link { display: grid; color: inherit; text-decoration: none; }.article-related__media { display: block; overflow: hidden; background: #ded3c4; }
 .article-related img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: filter 420ms ease, transform 420ms cubic-bezier(.16, 1, .3, 1); }

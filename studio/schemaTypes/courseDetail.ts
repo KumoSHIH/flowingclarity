@@ -420,7 +420,7 @@ export const courseDetailContent = defineType({
       title: '延伸閱讀',
       type: 'array',
       description: '選填 0–8 篇文章；可拖曳調整順序。未發布或資料不完整的文章會由前台略過，區塊固定顯示在頁面最下方。',
-      of: [defineArrayMember({ type: 'reference', to: [{ type: 'article' }], options: { disableNew: true } })],
+      of: [defineArrayMember({ type: 'reference', weak: true, to: [{ type: 'article' }], options: { disableNew: true } })],
       validation: Rule => Rule.max(8).unique(),
     }),
   ],

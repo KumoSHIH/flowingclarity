@@ -122,7 +122,6 @@ watch(
   },
   { immediate: true },
 );
-
 </script>
 
 <template>
@@ -151,7 +150,7 @@ watch(
               :aria-pressed="regions.includes(option.key)"
               @click="toggleFilter('regions', option.key)"
             >
-              {{ option.label }}
+              <span class="session-filters__label">{{ option.label }}</span>
             </button>
           </div>
         </fieldset>
@@ -166,7 +165,7 @@ watch(
               :aria-pressed="methods.includes(option.key)"
               @click="toggleFilter('methods', option.key)"
             >
-              {{ option.label }}
+              <span class="session-filters__label">{{ option.label }}</span>
             </button>
           </div>
         </fieldset>
@@ -192,17 +191,19 @@ watch(
       :aria-labelledby="'session-results-heading'"
     >
       <header class="session-results__header">
-        <h2 id="session-results-heading" ref="resultsHeading" tabindex="-1">
-          {{ content.resultsHeading }}
-        </h2>
-        <p
-          v-if="status === 'ready' && pagination.totalItems"
-          class="session-results__count"
-          aria-live="polite"
-        >
-          符合條件 {{ pagination.totalItems }} 位・第
-          {{ pagination.currentPage }} 頁
-        </p>
+        <div class="session-results__header-inner">
+          <h2 id="session-results-heading" ref="resultsHeading" tabindex="-1">
+            {{ content.resultsHeading }}
+          </h2>
+          <p
+            v-if="status === 'ready' && pagination.totalItems"
+            class="session-results__count"
+            aria-live="polite"
+          >
+            符合條件 {{ pagination.totalItems }} 位・第
+            {{ pagination.currentPage }} 頁
+          </p>
+        </div>
       </header>
 
       <div
@@ -233,7 +234,7 @@ watch(
           <li
             v-for="practitioner in pagination.items"
             :key="practitioner.id"
-            class="practitioner-row"
+            class="practitioner-row item-reveal"
           >
             <a
               :href="getPractitionerPath(practitioner.slug)"
@@ -388,40 +389,65 @@ watch(
 
 .session-filters__options button {
   position: relative;
+  display: flex;
   width: 100%;
+  min-width: 0;
   min-height: 48px;
+  align-items: center;
+  gap: 10px;
   padding: 6px 0;
   color: var(--color-ink);
   background: transparent;
   border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
   font: inherit;
+  font-size: var(--type-body-size);
   line-height: 1.5;
   text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
 .session-filters__options button::before {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 52%, transparent);
+  content: "";
+}
+
+.session-filters__options button::after {
   position: absolute;
-  top: 21px;
-  left: 0;
+  top: 50%;
+  left: 5px;
   width: 5px;
-  height: 5px;
-  background: var(--color-clay);
-  border-radius: 50%;
+  height: 9px;
+  border-right: 2px solid var(--color-warm-white);
+  border-bottom: 2px solid var(--color-warm-white);
   content: "";
   opacity: 0;
+  transform: translateY(-62%) rotate(45deg);
 }
 
 .session-filters__options button[aria-pressed="true"] {
-  padding-left: 14px;
   color: var(--color-oxblood);
-  border-bottom-color: var(--color-oxblood);
   font-weight: 400;
 }
 
 .session-filters__options button[aria-pressed="true"]::before {
+  background: var(--color-oxblood);
+  border-color: var(--color-oxblood);
+}
+
+.session-filters__options button[aria-pressed="true"]::after {
   opacity: 1;
+}
+
+.session-filters__label {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .session-filters__clear,
@@ -454,13 +480,19 @@ watch(
 }
 
 .session-results__header {
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+}
+
+.session-results__header-inner {
   display: flex;
+  width: min(100%, 1300px);
   min-height: 154px;
   align-items: end;
   justify-content: space-between;
   gap: 36px;
   padding: 52px clamp(28px, 6vw, 116px) 30px clamp(44px, 5vw, 84px);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+  margin-right: auto;
+  margin-left: auto;
 }
 
 .session-results__header h2 {
@@ -498,14 +530,16 @@ watch(
 
 .practitioner-row > a {
   display: grid;
+  width: min(100%, 1300px);
   min-height: 142px;
-  grid-template-columns: minmax(210px, 0.9fr) minmax(110px, 0.45fr) minmax(
-      240px,
-      1.25fr
-    ) 42px;
+  grid-template-columns:
+    minmax(210px, 0.9fr) minmax(110px, 0.45fr) minmax(240px, 1.25fr)
+    42px;
   align-items: center;
   gap: clamp(22px, 2.5vw, 38px);
   padding: 26px clamp(28px, 6vw, 116px) 26px clamp(44px, 5vw, 84px);
+  margin-right: auto;
+  margin-left: auto;
   color: inherit;
   text-decoration: none;
 }
@@ -559,13 +593,14 @@ watch(
 
 .practitioner-row__methods li::before {
   position: absolute;
-  top: 0.72em;
+  top: 50%;
   left: 0;
   width: 4px;
   height: 4px;
   background: var(--color-saffron);
   border-radius: 50%;
   content: "";
+  transform: translateY(-50%);
 }
 
 .practitioner-row svg {
@@ -725,7 +760,7 @@ watch(
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .session-results__header {
+  .session-results__header-inner {
     min-height: 130px;
     padding: 42px var(--page-gutter-mobile) 28px;
   }
@@ -784,7 +819,7 @@ watch(
 
   .session-filters__options button {
     min-height: 46px;
-    overflow-wrap: anywhere;
+    font-size: var(--type-label-size);
   }
 
   .session-directory__notice {
@@ -800,12 +835,9 @@ watch(
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .session-results__header {
+  .session-results__header-inner {
     min-height: 118px;
     padding: 34px var(--page-gutter-mobile) 22px;
-  }
-
-  .session-results__header {
     display: block;
   }
 
@@ -816,7 +848,7 @@ watch(
   .practitioner-row > a {
     min-height: 156px;
     grid-template-columns: minmax(0, 1fr) auto 28px;
-    gap: 12px 14px;
+    gap: 0 45px;
     padding: 24px var(--page-gutter-mobile);
   }
 
@@ -837,7 +869,7 @@ watch(
     grid-row: 1;
     grid-column: 2;
     align-self: start;
-    padding-top: 8px;
+    padding-top: 13px;
     text-align: right;
     white-space: nowrap;
   }
@@ -890,7 +922,10 @@ watch(
 
     .session-filters__options button:active {
       color: var(--color-oxblood);
-      border-bottom-color: var(--color-oxblood);
+    }
+
+    .session-filters__options button:active::before {
+      border-color: var(--color-oxblood);
     }
   }
 }

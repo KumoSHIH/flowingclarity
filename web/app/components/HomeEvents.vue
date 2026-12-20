@@ -18,7 +18,7 @@ defineProps<{ content: HomeSectionsContent["events"] }>();
         <div>
           <h2 id="events-title" class="type-title-xl">{{ content.heading }}</h2>
         </div>
-        <p class="type-body max-w-[330px] text-muted">
+        <p class="item-reveal type-body max-w-[330px] text-muted">
           {{ content.introduction }}
         </p>
       </div>
@@ -28,7 +28,7 @@ defineProps<{ content: HomeSectionsContent["events"] }>();
           <li
             v-for="event in content.items"
             :key="event.id"
-            class="home-event-item"
+            class="home-event-item item-reveal"
           >
             <div class="home-event-row">
               <NuxtLink :to="event.href" class="home-event-link">

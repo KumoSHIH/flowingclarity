@@ -27,6 +27,7 @@ describe('about overview', () => {
       '一些發生過的靠近。',
       '從一段對話，找到適合的入口。',
     ])
+    expect(wrapper.get('.about-contact').attributes('id')).toBe('聯絡我們')
     expect(wrapper.text()).toContain('營業時間')
     expect(wrapper.text()).toContain('週二至週日　10:00–18:00')
     expect(wrapper.text()).toContain('實際時間待核准')
@@ -39,7 +40,27 @@ describe('about overview', () => {
     expect(wrapper.text()).toContain('前端原型示意')
   })
 
+  it('opens external rich-text links in a protected new tab while keeping internal links local', () => {
+    const content = structuredClone(aboutPageFixture)
+    content.brandStory.body[0]!.segments = [
+      { key: 'external', text: '外部站點', href: 'https://example.com' },
+      { key: 'internal', text: '站內課程', href: '/course' },
+    ]
+    const wrapper = mount(AboutOverview, { props: { content } })
+
+    expect(wrapper.get('a[href="https://example.com"]').attributes()).toMatchObject({
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    })
+    expect(wrapper.get('a[href="/course"]').attributes('target')).toBeUndefined()
+  })
+
   it('loops through moments and updates image, caption, and count', async () => {
+    const animationFrames: FrameRequestCallback[] = []
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      animationFrames.push(callback)
+      return animationFrames.length
+    })
     const wrapper = mount(AboutOverview, { props: { content: aboutPageFixture } })
     const controls = wrapper.findAll('.about-carousel__controls button')
 
@@ -64,6 +85,18 @@ describe('about overview', () => {
     await wrapper.get('.about-carousel__track').trigger('transitionend', { propertyName: 'transform' })
     await controls[1]!.trigger('click')
     expect(wrapper.get('.about-carousel__controls span').text()).toBe('01 / 03')
+    expect(wrapper.get('.about-carousel__track').attributes('style')).toContain('-400%')
+    await wrapper.get('.about-carousel__track').trigger('transitionend', { propertyName: 'transform' })
+    expect(wrapper.get('.about-carousel__track').classes()).toContain('is-jumping')
+    expect(wrapper.get('.about-carousel__track').attributes('style')).toContain('-100%')
+
+    animationFrames.shift()?.(0)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('.about-carousel__track').classes()).toContain('is-jumping')
+
+    animationFrames.shift()?.(16)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('.about-carousel__track').classes()).not.toContain('is-jumping')
 
     const backwardLoop = mount(AboutOverview, { props: { content: aboutPageFixture } })
     await backwardLoop.get('button[aria-label="上一張片段"]').trigger('click')
@@ -92,13 +125,13 @@ describe('about overview', () => {
     expect(wrapper.get('.about-carousel__controls span').text()).toBe('01 / 03')
   })
 
-  it('autoplays every 2.5 seconds, loops, and has no playback toggle', async () => {
+  it('autoplays every 3 seconds, loops, and has no playback toggle', async () => {
     vi.useFakeTimers()
     const wrapper = mount(AboutOverview, { props: { content: aboutPageFixture } })
 
-    await vi.advanceTimersByTimeAsync(2_500)
+    await vi.advanceTimersByTimeAsync(3_000)
     expect(wrapper.get('.about-carousel__controls span').text()).toBe('02 / 03')
-    await vi.advanceTimersByTimeAsync(5_000)
+    await vi.advanceTimersByTimeAsync(6_000)
     expect(wrapper.get('.about-carousel__controls span').text()).toBe('01 / 03')
 
     expect(wrapper.find('button[aria-label="暫停精選片段"]').exists()).toBe(false)

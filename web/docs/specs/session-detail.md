@@ -104,6 +104,7 @@ SEO 不得加入頁面未呈現或未核准的資格、療效、價格與服務�
 - 與 `/events/[slug]` 及後續相似內容頁共用固定詳情字級：桌機 `h1` 為 `72px`、摘要 `17px / 2`、`h2` 為 `38px / 1.4`、正文 `16px / 2.1`；`<= 1023px` 分別為 `42px`、`16px`、`26px`、`16px`。正文閱讀寬度約 `68ch`，不得在單頁另創相近尺寸。
 - 桌機 fixed／sticky 左側資訊欄不使用 `border-right`，只以 surface 色、留白及欄內分隔建立層級；`<= 1023px` 單欄可保留底線與項目分隔。
 - fixed／sticky 資訊欄沿用活動詳情共用 padding：桌機資料列 `26px clamp(28px, 3.2vw, 50px)`，`<= 1023px` 為 `22px 20px`；服務地區、服務項目與聯繫方式皆使用此資料列 padding。「聯繫方式」標題須與「服務項目」等資訊小標題相同；聯繫內容、輔助標籤與預約按鈕文字統一為 `14px`，聯繫清單不使用 `border-top` 或 `border-bottom`。相似元件不得另訂近似值。
+- `<= 560px` 時，hero 服務地區值、人物介紹與經歷文字使用 `14px`；滿版人物照比例為 `9 / 8`。經歷列不使用下框線，改用與服務項目一致且垂直置中的 saffron 圓點；列表保留 `16px` 圓點縮排，手機列 padding 為 `10px 0`。
 - 右側連續 `.profile-section` 不使用 `border-top` 或額外 `padding-top`；章節間只以桌機 `76px`、窄版 `64px` 的 margin 維持節奏。
 - `main` 只有一個 `h1`；主要章節使用 `section` 與 `h2`，經歷、地點及服務項目使用語意清單。聯繫入口使用 `<a>`，不用非連結元素模擬。
 - 人物照有意義時必須提供適當 alt；純裝飾圖形使用空 alt 或從輔助技術隱藏。不可把姓名、服務或聯絡文字烘焙進圖片。
@@ -198,8 +199,12 @@ SEO 不得加入頁面未呈現或未核准的資格、療效、價格與服務�
 - [x] 桌機 banner 區域移除左右 padding，並將 `--detail-hero-max-width` 更新為 `1500px`
 - [x] `.session-detail__layout` 移除 `border-top`
 - [x] 手機版 banner 左右 padding 統一為全站 `20px` token
-- [] session-detail__value: 手機版 font-size 14px
-- [] .session-detail__portrait-stage--cover .session-detail__portrait 手機版 aspect-ratio: 9/8
-- [] profile-section > p 、session-detail__experience li ：手機版 font-size 14px
-- [] session-detail__experience li 移除下底線，改加上和 session-detail__methods li::before 一樣的點點，手機版 padding: 10px 0
-- [] .session-detail__methods li::before 沒有垂直置中
+- [x] session-detail__value: 手機版 font-size 14px（2026-10-28：已實作，待瀏覽器驗證。）
+- [x] .session-detail__portrait-stage--cover .session-detail__portrait 手機版 aspect-ratio: 9/8（2026-10-28：已實作，待瀏覽器驗證。）
+- [x] profile-section > p 、session-detail__experience li ：手機版 font-size 14px（2026-10-28：已實作，待瀏覽器驗證。）
+- [x] session-detail__experience li 移除下底線，改加上和 session-detail__methods li::before 一樣的點點，手機版 padding: 10px 0（2026-10-28：已實作，待瀏覽器驗證。）
+- [x] .session-detail__methods li::before 沒有垂直置中（2026-10-28：已改用 `top: 50%` 與 `translateY(-50%)`，待瀏覽器驗證。）
+
+## 2026-10-28 手機版細節修正紀錄
+
+目前 5 項待辦皆已實作：`<= 560px` 的服務地區值、人物介紹與經歷文字改為 `14px`，滿版人物照比例改為 `9 / 8`；經歷列移除下框線，改用與服務項目一致的 saffron 圓點及 `10px` 垂直 padding，兩種圓點皆以列高垂直置中。新增樣式回歸測試保護上述契約。Session detail 相關 2 檔／12 項測試、typecheck、production build 及 `git diff --check` 通過；Web 全套 52 檔／337 項有 336 項通過，唯一失敗為既有 `CourseDetail.vue` 圖片缺少 `loading`／`decoding`，與本次修改無關。Computer Use 無可用瀏覽器且原生服務啟動失敗，因此桌機、平板、390px 與 320px 的實頁檢查及代表截圖仍待補；完成前清單維持未勾選。本次未修改 CMS、內容契約或遠端資料。

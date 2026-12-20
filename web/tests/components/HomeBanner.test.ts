@@ -17,6 +17,10 @@ describe('home banner content', () => {
     expect(wrapper.get('.hero-story-copy p').text()).toBe(banner.summary)
     expect(wrapper.get('.hero-cta').text()).toBe(banner.buttonText)
     expect(wrapper.get('.hero-cta').attributes('href')).toBe(banner.buttonLink)
+    expect(wrapper.get('.hero-cta').attributes()).toMatchObject({
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    })
     expect(wrapper.findAll('.home-banner__plate')).toHaveLength(1)
     expect(wrapper.get('.home-banner__plate').attributes('alt')).toContain('玫瑰')
     const brand = wrapper.get('.atlas-brand')
@@ -53,6 +57,15 @@ describe('home banner content', () => {
   it('falls back instead of rendering an unsafe CMS link', () => {
     const wrapper = mount(HomeBanner, { props: { banner: { ...banner, buttonLink: 'javascript:alert(1)' } } })
     expect(wrapper.get('.hero-cta').attributes('href')).toBe('#courses')
+    wrapper.unmount()
+  })
+
+  it('keeps an internal CTA in the current tab', () => {
+    const wrapper = mount(HomeBanner, {
+      props: { banner: { ...banner, buttonLink: '/course' } },
+    })
+    expect(wrapper.get('.hero-cta').attributes('target')).toBeUndefined()
+    expect(wrapper.get('.hero-cta').attributes('rel')).toBeUndefined()
     wrapper.unmount()
   })
 })

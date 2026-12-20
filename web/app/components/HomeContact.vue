@@ -25,7 +25,7 @@ defineProps<{ content: NonNullable<HomeSectionsContent["contact"]> }>();
           </h2>
         </div>
         <div class="max-w-[460px] lg:justify-self-end">
-          <p class="type-body text-[var(--color-bark)]">
+          <p class="item-reveal type-body text-[var(--color-bark)]">
             {{ content.introduction }}
           </p>
           <a :href="`mailto:${content.email}`" class="button-primary mt-6">

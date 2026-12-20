@@ -43,4 +43,36 @@ describe('event detail correction styles', () => {
     expect(stylesheet).toContain('transform: translateX(4px)')
     expect(stylesheet).toMatch(/prefers-reduced-motion[\s\S]*?button-primary__icon[^}]*transition: none/)
   })
+
+  it('uses one content padding contract for sections, quotes, and testimonials', () => {
+    const sectionRule = ruleBody(eventDetail, '.event-detail__section')
+    const quoteRule = ruleBody(eventDetail, '.event-detail__quote')
+    const testimonialRule = ruleBody(testimonials, '.shared-testimonials')
+
+    for (const rule of [sectionRule, quoteRule, testimonialRule]) {
+      expect(rule).toContain('var(--detail-content-padding-block)')
+      expect(rule).toContain('var(--detail-content-padding-inline)')
+    }
+    expect(quoteRule).not.toContain('72px')
+    expect(testimonialRule).not.toMatch(/90px|100px/)
+  })
+
+  it('expands facts to a full-width single-column rail at 1024px', () => {
+    const tabletRules = eventDetail.split('@media (max-width: 1024px) {')[1]
+      ?.split('@media (max-width: 1023px) {')[0]
+
+    expect(tabletRules).toMatch(/\.event-detail__layout\s*\{[^}]*display: block;/)
+    expect(tabletRules).toMatch(/\.event-detail__facts-inner\s*\{[\s\S]*?grid-template-columns: repeat\(1, minmax\(0, 1fr\)\);/)
+    expect(tabletRules).toMatch(/\.event-detail__fact:nth-child\(odd\)\s*\{[^}]*border-right: 0;/)
+    expect(tabletRules).toMatch(/\.event-detail__action-wrap\s*\{[^}]*grid-column: 1 \/ -1;/)
+  })
+
+  it('lets section paragraphs use the full content width at 1024px and below', () => {
+    const tabletRules = eventDetail.split('@media (max-width: 1024px) {')[1]
+      ?.split('@media (max-width: 1023px) {')[0]
+
+    expect(tabletRules).toMatch(
+      /\.event-detail__section > p\s*\{[^}]*max-width: none;/,
+    )
+  })
 })

@@ -102,7 +102,7 @@ useHead({ title: "文章分享｜Flowing Clarity" });
   >
     <SiteHeader always-visible :settings="settings" current-path="/articles" />
 
-    <main>
+    <main class="page-intro">
       <ArticleOverview
         :content="content"
         :status="overviewStatus"

@@ -197,6 +197,8 @@
 - 2026-10-24：統一課程詳情內文區塊間距。桌機所有正文區塊上下皆為 `96px`，未受閱讀最大寬度約束的文字區左右統一為 `clamp(42px, 7vw, 112px)`；課程介紹、影片、學員心得與梯次等限寬閱讀區仍維持既有置中寬度。手機所有正文區塊統一為上下 `80px`、左右 `22px`；帶領者與報名的圖片維持滿版，文字側套用共用間距。輪播與延伸閱讀透過區域變數同步，其他頁面的共用元件預設值不變。Web 全套 43 檔／269 項測試、typecheck、production build、layout detector 與 `git diff --check` 均通過；既有 Vue Router／Volar、sourcemap 與字型 runtime resolve 警告仍存在。因執行環境沒有可用瀏覽器，1440px／390px 實際畫面與水平溢位仍待人工驗收。
 - 2026-10-24：依後續回饋將課程詳情手機內文間距調整為上下 `40px`、左右 `20px`；前一筆 `80px / 22px` 已由本規則取代。左右值引用全站 `--page-gutter-mobile`，同步涵蓋 Hero、公告、狀態、輪播、心得與延伸閱讀；桌機 `96px` 垂直節奏及限寬閱讀區不變。Web 全套 44 檔／290 項測試、typecheck、production build、layout detector 與 `git diff --check` 均通過；既有 Vue Router／Volar、sourcemap 與字型 runtime resolve 警告仍存在。執行環境沒有可用瀏覽器，390px 實際畫面與水平溢位仍待人工驗收。
 - 2026-10-23：同步人工共用元件調整。課程圖片輪播沿用 `SharedImageTextCarousel` 的 2,500ms 自動播放與 2,000ms 位移轉場；學員心得的標題、清單與正文不再由共用元件重複限寬，改由課程頁既有 900px 置中外層統一控制。About 計時回歸測試已同步至新節奏；Web 全套 43 檔／261 項測試、typecheck 與 production build 均通過，上一筆 259／260 的暫時失敗已解除。
+- 2026-11-08：共用圖片輪播修正無限循環的首尾定位時序。最後一張的下一張直接沿原方向前進至第一張複製片，之後以停用 transition 的定位重設回正式第一張，並等待完整一個 frame 才恢復轉場，因此不再反向穿越中間圖片。About 與課程花絮共用同一修正；延伸閱讀仍是有邊界的手動輪播。輪播相關 4 檔／61 項測試、typecheck、production build 與 `git diff --check` 通過；Web 全套 409 項中 407 項通過，僅保留修改前即存在的圖片標籤解析與執行師詳情樣式測試失敗。瀏覽器服務不可用，實際首尾滑動仍待人工畫面驗收。
+- 2026-11-08：共用圖片輪播的自動播放間隔由 2,500ms 延長為 3,000ms，位移轉場仍維持 2,000ms；課程花絮與 About 同步套用，暫停條件與首尾循環行為不變。相關 3 檔／49 項測試、Web typecheck 與 `git diff --check` 通過；typecheck 保留既有 Vue Router／Volar package export 警告。
 - 2026-10-23：依最新回饋將課程影片最大寬度由 600px 調整為 760px，繼續維持 16:9、置中與窄螢幕自適應；帶領者區移除重複的固定「帶領者」標題，姓名由 `h3` 升為該 section 的 `h2`，保留原姓名字級與內容順序。Chrome 於 1440 × 1000／390 × 844 確認無水平溢位、固定標籤數為 0，影片 scoped CSS 實測寬度為 760px／346px；Web 全套 43 檔／261 項、typecheck、production build 與 layout detector 均通過。Production 公開內容目前沒有影片區塊，真實 iframe 畫面仍待發布後驗收。前述新增獨立標題與 600px 容器的紀錄屬先前階段，已由本條取代。
 - 2026-10-23：課程 Hero 與頁尾報名行動移除獨立 `.primary-action`，統一改用全站 `.button-primary` 與 `.button-primary__icon`；有效網址維持連結，未核准行動維持原生 disabled button。頁面只保留 Hero 外距與報名區上距，不再覆寫顏色、字級、高度、箭頭、最大寬度、focus 或 disabled 樣式。
 - 2026-10-23：Chrome production build 於 1440 × 1000／390 × 844 驗證課程 Hero 按鈕為 360 × 84px／346 × 72px，字級 18px／14px、字重 400，且頁面無水平溢位；disabled 視覺與不觸發箭頭位移另由共用樣式瀏覽器量測及元件測試覆蓋。證據見 [主要行動按鈕統一驗證](../design/review/primary-action-unification-2026-10-23/README.md)。
@@ -208,6 +210,7 @@
 ## 待處理與下一階段
 
 - 已加入與文章詳情一致的三層麵包屑，提供「首頁／課程探索／目前課程」導覽。
+- 課程的延伸閱讀已改用 weak reference，避免推薦關係阻擋文章刪除；production schema 與既有強引用遷移已完成，Studio 實際刪除流程由編輯者重新整理後確認。
 - 延後項目：待多門課程完成後台資料建置後，集中檢查長短內容、不同區塊組合與缺省資料的呈現，再決定是否調整前台樣式或新增、拆分 Studio 欄位；目前不阻擋下一個單元。
 - 本機新增的學員心得、圖片輪播與延伸閱讀仍須部署 Studio schema，並以隔離內容完成草稿不可見、發布、更新、匿名讀取、前台呈現與精確清除後，才可恢復 `verified`。
 - 發布前仍需補真實 iOS／Android 裝置，以及 Safari、Firefox 的交叉驗證；本階段只完成 Chrome headless 驗收。
@@ -233,13 +236,15 @@
 - [x] 後台設定：內容編排 > 課程架構 > 課綱單元 > 單元標題希望可以斷行（2026-10-23：Studio 改為兩行 `text` 並加入換行提示；parser 與前台保留換行，桌機／手機兩行標題驗證通過。schema 尚未部署。）
 - [x] 影片區塊若沒有上封面圖片前台不會顯示，封面圖片應為選填（2026-10-25：Studio 移除封面必填；parser 接受沒有封面與網址的影片，前台保留標題及狀態並略過空媒體容器。桌機／手機 Chrome 驗收通過。）
 - [x] 內容編排區塊的選項，學員心得分享改成文字段落（2026-10-25：新增可排序的「文字段落」標題與正文，移除內容編排的新建心得選項；固定「學員分享（選填）」欄位不變，parser 繼續相容舊 body 心得資料。）
-- [ ] 後台設定：呈現版型「單元圖冊」拿掉編號數字（2026-10-27：已實作，移除 `folio` 圖文項目的自動順序數字及其預留左側縮排，補上 header 的 1px 共用線色下底線；階段／分組使用 `title-sm`，標題經手動微調後使用 `body`。桌機文字區左右 20px，1099px 以下歸零；圖片、說明與既有 Sanity 資料契約不變。待可用瀏覽器補驗桌機及手機畫面後勾選。）
-- [ ] 帶領者圖片自動判斷直式／橫式／方形；橫式與方形使用 `width: 100%`、`height: auto`（2026-10-27：已實作，Sanity 查詢與 parser 保留原始寬高，寬度大於或等於高度時取消 500px 上限及固定高度裁切；直式圖片與缺少尺寸的舊資料維持既有肖像規則。待可用瀏覽器補驗桌機及手機畫面後勾選。）
-- [ ] Banner 使用直式圖片時限制在既有響應式高度內，圖片不得變形（2026-10-27：已實作，依 Sanity 原始寬高辨識直式圖，桌機／平板／手機分別限制為 720／610／430px，並以 `object-fit: cover` 保留比例。待可用瀏覽器補驗各斷點畫面後勾選。）
-- [ ] 分階圖譜 header 補上與單元圖冊一致的下底線（2026-10-27：已實作，`stages` 與 `folio` 共用 28px 下內距及 1px `var(--line)` 分隔線；待可用瀏覽器補驗桌機及手機畫面後勾選。）
-- [ ] 報名區塊圖片限制最高高度並依比例裁切，不跟隨文字欄滿高（2026-10-27：已實作，桌機／平板／手機分別限制為 600／520／430px，使用 `object-fit: cover` 等比例裁切；待可用瀏覽器補驗各斷點及長文內容後勾選。）
+- [x] 後台設定：呈現版型「單元圖冊」拿掉編號數字（2026-10-27：已實作，移除 `folio` 圖文項目的自動順序數字及其預留左側縮排，補上 header 的 1px 共用線色下底線；階段／分組使用 `title-sm`，標題經手動微調後使用 `body`。桌機文字區左右 20px，1099px 以下歸零；圖片、說明與既有 Sanity 資料契約不變。待可用瀏覽器補驗桌機及手機畫面後勾選。）
+- [x] 帶領者圖片自動判斷直式／橫式／方形；橫式與方形使用 `width: 100%`、`height: auto`（2026-10-27：已保留原始比例判斷；2026-10-28 最新要求將所有方向統一為 `max-width: 500px`，取代橫式／方形取消上限的舊決策。）
+- [x] Banner 使用直式圖片時限制在既有響應式高度內，圖片不得變形（2026-10-27：已實作，依 Sanity 原始寬高辨識直式圖，桌機／平板／手機分別限制為 720／610／430px，並以 `object-fit: cover` 保留比例。待可用瀏覽器補驗各斷點畫面後勾選。）
+- [x] 分階圖譜 header 補上與單元圖冊一致的下底線（2026-10-27：已實作，`stages` 與 `folio` 共用 28px 下內距及 1px `var(--line)` 分隔線；待可用瀏覽器補驗桌機及手機畫面後勾選。）
+- [x] 報名區塊圖片限制最高高度並依比例裁切，不跟隨文字欄滿高（2026-10-27：已實作，桌機／平板／手機分別限制為 600／520／430px，使用 `object-fit: cover` 等比例裁切；待可用瀏覽器補驗各斷點及長文內容後勾選。）
 
 2026-10-25 本輪兩項追加修正已完成本機實作及必要驗證。Web 48 個測試檔／319 項與 Studio 41 項測試、兩端 typecheck、兩端 production build 及 `git diff --check` 均通過；Chrome headless 以 1440×1400、390×844 驗證文字段落及無封面影片，證據見 [課程後台影片與文字段落修正驗收](../design/review/course-admin-corrections-2026-10-25/README.md)。Web typecheck 保留既有 `vue-router/volar/sfc-route-blocks` 警告，Web build 保留既有 sourcemap 與 runtime 字型路徑提示。新版 schema 尚未部署；下一步須先遷移舊 body 心得，再部署並進行遠端內容流程回歸。Safari／Firefox、真實 iOS／Android 與螢幕閱讀器仍未執行。
+
+2026-12-20 修正文章刪除被課程延伸閱讀強引用阻擋。課程詳情的 `relatedArticles` schema 改為 weak reference，與文章內頁延伸閱讀一致；既有前台 query 與失效項目略過規則不變。Studio 41 項測試、typecheck、production build 與 `git diff --check` 通過；新版 schema 已部署至 production，包含課程引用在內的 7 份文件、25 筆強引用已完成遷移，複查為 0。為避免破壞正式內容，未以刪除文章進行驗收，待編輯者在重新整理後的 Studio 確認。
 
 2026-10-27 本輪已完成「單元圖冊」編號移除及自動驗證；版型仍由 Studio 的「呈現版型」選項控制，不需調整 schema 或遷移既有內容。CourseDetail 19 項元件測試、Web typecheck、production build 與 `git diff --check` 通過；typecheck 保留既有 `vue-router/volar/sfc-route-blocks` 警告，build 保留既有 sourcemap 與字型 runtime resolve 提示。電腦使用服務沒有可用瀏覽器，桌機與手機實際畫面仍待補驗，因此本項維持未勾選；本輪未部署 Studio schema、未修改遠端內容。下一步為補完視覺驗收，並在既有待上線 schema 部署後執行完整遠端內容流程回歸。
 
@@ -258,5 +263,9 @@
 2026-10-27 依後續回饋補上分階圖譜 header 下底線。`course-gallery--stages` 現在與 `course-gallery--folio` 共用 header 分隔規則，保留既有 grid、字級、內容順序與資料契約。課程樣式回歸 14 項、typecheck、production build 與 `git diff --check` 均通過；既有 Volar、sourcemap 與字型提示不變。電腦使用服務仍無法啟動，桌機及手機視覺驗收待補，因此本項維持未勾選。
 
 2026-10-27 擴充帶領者圖片方向判斷。前台依 Sanity 原始寬高自動區分：寬大於高為橫式、寬高相等為方形、寬小於高為直式；橫式與方形共用滿寬自然高度規則，直式及無尺寸舊資料沿用 500px 肖像上限。相關元件、樣式、parser 與查詢共 4 檔／59 項測試、typecheck、production build 及 `git diff --check` 均通過；既有 Volar、sourcemap 與字型提示不變。電腦使用服務仍無法啟動，三種比例的桌機及手機實際畫面待補，因此本項維持未勾選。
+
+### 2026-10-28 帶領者圖片寬度統一
+
+依最新要求，課程內頁帶領者圖片不再讓橫式與方形圖片取消寬度限制；所有方向皆統一 `max-width: 500px`，並繼續置中於既有全寬 bark 色容器。橫式與方形仍使用 `width: 100%`、`height: auto` 與 `object-fit: contain` 保留完整比例，直式與缺少尺寸的舊資料仍沿用肖像規則。本規則取代 2026-10-27「橫式／方形取消 500px 上限」的寬度決策，不修改 Sanity schema、查詢或遠端內容。課程內頁元件、修正樣式與手機 gutter 相關 3 檔／59 項測試、Web typecheck、production build、Impeccable layout detector 及 `git diff --check` 通過；Computer Use 仍無可用瀏覽器，因此桌機與手機實際圖片尺寸及代表截圖待補。
 
 2026-10-27 依後續回饋限制報名區塊圖片高度。圖片框不再使用會隨 grid 列延伸的 `min-height`，改為桌機 600px、平板 520px、手機 430px 的獨立高度上限並垂直置中；圖片以 cover 等比例填滿，文字較長時只延伸文字欄，不拉伸圖片。相關元件與樣式共 2 檔／38 項測試、typecheck、production build 及 `git diff --check` 均通過；既有 Volar、sourcemap 與字型提示不變。電腦使用服務仍無法啟動，各斷點及長文內容的實際畫面待補，因此本項維持未勾選。

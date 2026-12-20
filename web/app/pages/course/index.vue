@@ -31,7 +31,7 @@ const overviewStatus = computed<CourseOverviewStatus>(() => {
   >
     <SiteHeader always-visible :settings="settings" current-path="/course" />
 
-    <main>
+    <main class="page-intro">
       <CourseOverview
         :content="content"
         :status="overviewStatus"

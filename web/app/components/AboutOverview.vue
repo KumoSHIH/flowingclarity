@@ -3,6 +3,10 @@ import { ref } from "vue";
 import type { AboutPageContent, AboutPageStatus } from "#shared/types/about";
 import type { AboutRichTextParagraph } from "#shared/types/about";
 import SharedImageTextCarousel from "./SharedImageTextCarousel.vue";
+import {
+  externalLinkRel,
+  externalLinkTarget,
+} from "#shared/utils/externalLinks";
 
 const props = withDefaults(
   defineProps<{
@@ -84,18 +88,27 @@ function paragraphSegments(paragraph: AboutRichTextParagraph) {
         </div>
       </header>
 
-      <section class="about-brand" aria-labelledby="about-brand-title">
+      <section
+        class="about-brand"
+        aria-labelledby="about-brand-title"
+      >
         <div class="about-brand__heading">
           <p class="about-label">品牌理念</p>
           <h2 id="about-brand-title">{{ content.brandStory.heading }}</h2>
         </div>
         <div class="about-copy about-brand__body">
-          <p v-for="paragraph in content.brandStory.body" :key="paragraph.key">
+          <p
+            v-for="paragraph in content.brandStory.body"
+            :key="paragraph.key"
+            class="item-reveal"
+          >
             <component
               :is="segment.href ? 'a' : 'span'"
               v-for="segment in paragraphSegments(paragraph)"
               :key="segment.key"
               :href="segment.href"
+              :target="externalLinkTarget(segment.href)"
+              :rel="externalLinkRel(segment.href)"
             >
               <strong v-if="segment.strong">
                 <em v-if="segment.emphasis">{{ segment.text }}</em>
@@ -123,7 +136,10 @@ function paragraphSegments(paragraph: AboutRichTextParagraph) {
         </figure>
       </section>
 
-      <section class="about-place" aria-labelledby="about-place-title">
+      <section
+        class="about-place"
+        aria-labelledby="about-place-title"
+      >
         <div class="about-place__copy">
           <p class="about-label">空間與團隊</p>
           <h2 id="about-place-title">{{ content.placeAndTeam.heading }}</h2>
@@ -131,12 +147,15 @@ function paragraphSegments(paragraph: AboutRichTextParagraph) {
             <p
               v-for="paragraph in content.placeAndTeam.body"
               :key="paragraph.key"
+              class="item-reveal"
             >
               <component
                 :is="segment.href ? 'a' : 'span'"
                 v-for="segment in paragraphSegments(paragraph)"
                 :key="segment.key"
                 :href="segment.href"
+                :target="externalLinkTarget(segment.href)"
+                :rel="externalLinkRel(segment.href)"
               >
                 <strong v-if="segment.strong">
                   <em v-if="segment.emphasis">{{ segment.text }}</em>
@@ -179,12 +198,18 @@ function paragraphSegments(paragraph: AboutRichTextParagraph) {
         </template>
         <template #copy>
           <div class="about-copy">
-            <p v-for="paragraph in content.featuredMoments.body" :key="paragraph.key">
+            <p
+              v-for="paragraph in content.featuredMoments.body"
+              :key="paragraph.key"
+              class="item-reveal"
+            >
               <component
                 :is="segment.href ? 'a' : 'span'"
                 v-for="segment in paragraphSegments(paragraph)"
                 :key="segment.key"
                 :href="segment.href"
+                :target="externalLinkTarget(segment.href)"
+                :rel="externalLinkRel(segment.href)"
               >
                 <strong v-if="segment.strong">
                   <em v-if="segment.emphasis">{{ segment.text }}</em>
@@ -199,12 +224,19 @@ function paragraphSegments(paragraph: AboutRichTextParagraph) {
         <template #empty><p>精選片段仍在整理中。</p></template>
       </SharedImageTextCarousel>
 
-      <section class="about-contact" aria-labelledby="about-contact-title">
+      <section
+        id="聯絡我們"
+        class="about-contact"
+        aria-labelledby="about-contact-title"
+      >
         <div class="about-contact__copy">
           <div>
             <p class="about-label">聯絡我們</p>
             <h2 id="about-contact-title">{{ content.contactHeading }}</h2>
-            <p v-if="content.contactIntroduction" class="about-copy">
+            <p
+              v-if="content.contactIntroduction"
+              class="about-copy item-reveal"
+            >
               {{ content.contactIntroduction }}
             </p>
           </div>
@@ -475,6 +507,7 @@ function paragraphSegments(paragraph: AboutRichTextParagraph) {
   margin-top: 150px;
   min-height: 760px;
   grid-template-columns: 48% 52%;
+  scroll-margin-top: calc(var(--home-header-height) + 20px);
   background: color-mix(in srgb, var(--color-sand) 72%, var(--color-paper));
 }
 

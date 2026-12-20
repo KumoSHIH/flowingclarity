@@ -18,7 +18,7 @@ const heroElement = ref<HTMLElement | null>(null);
   >
     <SiteHeader :reveal-after="heroElement" :settings="settings" />
 
-    <main>
+    <main class="page-intro">
       <div ref="heroElement">
         <HomeBanner :banner="banner" :navigation-items="settings?.navigationItems" />
       </div>
@@ -26,7 +26,10 @@ const heroElement = ref<HTMLElement | null>(null);
         <HomeIntroduction :content="homeContent.introduction" />
         <HomeEvents :content="homeContent.events" />
         <HomeCourses :content="homeContent.courses" />
-        <HomeContact v-if="homeContent.contact" :content="homeContent.contact" />
+        <HomeContact
+          v-if="homeContent.contact"
+          :content="homeContent.contact"
+        />
       </div>
       <HomeSectionsState v-else :state="homeRequestStatus === 'pending' ? 'loading' : 'unavailable'" />
     </main>

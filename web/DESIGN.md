@@ -123,7 +123,7 @@ components:
 
 **The Quiet Rhythm Rule.** 中文標題不使用全大寫效果；以留白、換行與字距建立節奏，避免額外裝飾字型。
 
-**The Detail Continuity Rule.** 活動、執行師與文章等內容詳情頁沿用固定閱讀字級：桌機 `h1` 為 `72px`、摘要 `17px / 2`、章節 `h2` 為 `38px / 1.4`、正文 `16px / 2.1`；`<= 1023px` 的 `h1` 為 `42px`、摘要與正文為 `16px`、內容章節 `h2` 為 `26px`，正文最寬約 `68ch`。活動與執行師詳情的 hero 共用桌機 `84px / 84px`、手機 `68px / 76px` 的上下內距；活動詳情桌機保留水平 `clamp(28px, 6vw, 116px)`，執行師詳情桌機 banner 不設左右 padding，兩頁手機皆使用全站 `--page-gutter-mobile: 20px`。主要內容共用桌機 `76px clamp(48px, 7vw, 104px)`、手機 `64px 20px`，不得再用內層置中容器改變內容左緣。課程桌機保留已核准的章節展示尺寸，不套用 38px，但手機同樣收斂為 26px。新內容詳情頁不得另創相近手機尺寸；頁面首區展示標題與引言式 blockquote 不視為內容章節 `h2`。
+**The Detail Continuity Rule.** 活動與執行師等內容詳情頁沿用固定閱讀字級：桌機 `h1` 為 `72px`、摘要 `17px / 2`、章節 `h2` 為 `38px / 1.4`、正文 `16px / 2.1`；`<= 1023px` 的 `h1` 為 `42px`、摘要與正文為 `16px`、內容章節 `h2` 為 `26px`，正文最寬約 `68ch`。文章內頁仍使用共用 `.type-title-xl` 角色，但以頁面 scoped CSS 的容器 token 覆寫為桌機 `48px`、`<= 1023px` 為 `30px`，不使用 inline style；其餘摘要、章節及正文角色不變。活動與執行師詳情的 hero 共用桌機 `84px / 84px`、手機 `68px / 76px` 的上下內距；活動詳情桌機保留水平 `clamp(28px, 6vw, 116px)`，執行師詳情桌機 banner 不設左右 padding，兩頁手機皆使用全站 `--page-gutter-mobile: 20px`。主要內容共用桌機 `76px clamp(48px, 7vw, 104px)`、手機 `64px 20px`，不得再用內層置中容器改變內容左緣。課程桌機保留已核准的章節展示尺寸，不套用 38px，但手機同樣收斂為 26px。新內容詳情頁不得另創相近手機尺寸；頁面首區展示標題與引言式 blockquote 不視為內容章節 `h2`。
 
 ## Layout
 
@@ -135,7 +135,13 @@ components:
 
 **The Detail Rail Rule.** 相似詳情頁的 facts rail 必須共用 `/events/[slug]` 的節奏：桌機資料列為 `26px clamp(28px, 3.2vw, 50px)`，獨立主要操作區為 `34px clamp(28px, 3.2vw, 50px)`；`<= 1023px` 資料列為 `22px 20px`、獨立主要操作區為 `24px 20px`。聯繫資料須與上方服務項目、服務地區使用相同 padding；側欄資訊小標題統一為 14px、粗體與 `.08em` 字距，聯繫內容與按鈕文字皆為 14px，聯繫清單不使用 `border-top` 或 `border-bottom`。桌機側欄本身無右框線。閱讀內容的連續 `profile-section` 不以 `border-top` 或額外 `padding-top` 切段，只使用章節間距維持節奏。
 
-**The Split Layout Rule.** 課程、活動、執行師總覽只共用 `--split-layout-rail-width: 400px`。桌機 grid 使用固定左欄與 `minmax(0, 1fr)` 主欄；外層保持全寬、左欄無外距，右側內容不設最大寬度並填滿剩餘欄寬。活動與執行師詳情的 hero 共用 `1500px` 置中外框，雙欄起點也以 `1500px` 置中基準對齊；活動詳情限制整個雙欄寬度，執行師詳情維持全寬，只加入同等左側 gutter，且雙欄銜接處不加上框線。不得把詳情頁規則套到總覽頁。
+活動詳情在 `<= 1024px` 將 facts rail 轉為滿寬單欄，資訊列不使用欄間右框線，主要操作維持全寬；section 直屬段落在此斷點以下取消 `68ch` 上限，使用內容區完整可用寬度。活動詳情的標準 section、quote 與共用心得外層一律使用 `--detail-content-padding-block`／`--detail-content-padding-inline`，不得各自硬編相近值。
+
+課程內頁帶領者圖片不分直式、橫式或方形，一律以 `500px` 為最大寬度並置中於全寬 bark 色圖片區。橫式與方形維持自然高度及完整比例，直式與缺少原始尺寸的舊資料沿用肖像裁切規則。
+
+執行師詳情在 `<= 560px` 的資訊密度例外如下：hero 服務地區值、人物介紹及經歷文字使用 `label` 的 14px 尺寸；滿版人物照採 `9 / 8`。經歷列與服務項目共用 saffron 圓點並垂直置中，不使用列下框線；手機經歷列的垂直 padding 為 10px。
+
+**The Split Layout Rule.** 課程、活動、執行師總覽只共用 `--split-layout-rail-width: 400px`。桌機 grid 使用固定左欄與 `minmax(0, 1fr)` 主欄；外層保持全寬、左欄無外距，右側結果區填滿剩餘欄寬。課程與活動內容不設最大寬度；執行師總覽的結果 Header 與名錄列維持滿寬分隔線，但兩者內部內容最大 `1300px` 並置中。活動與執行師詳情的 hero 共用 `1500px` 置中外框，雙欄起點也以 `1500px` 置中基準對齊；活動詳情限制整個雙欄寬度，執行師詳情維持全寬，只加入同等左側 gutter，且雙欄銜接處不加上框線。不得把詳情頁規則套到總覽頁。
 
 ## Elevation & Depth
 
@@ -155,6 +161,8 @@ components:
 
 大型主要按鈕寬度可依容器縮小，但不得超過 `360px`。可點擊內容標題在 hover 與 `focus-visible` 時統一改為 `clay`；可同時使用底線、影像縮放或箭頭位移補強回饋，但不得另用相近棕色建立同角色變體。
 
+所有以 `<a>` 呈現的按鈕與文字連結皆依目的地決定瀏覽情境：站外 `http://`／`https://` URL 使用 `target="_blank"` 與 `rel="noopener noreferrer"`，站內相對路徑、頁內錨點、`mailto:` 及 `tel:` 維持目前頁籤或原生處理。由 CMS 輸入的動態連結統一使用共用 URL 判斷，不以單一頁面的字串前綴各自實作。
+
 小型主要按鈕使用 `.button-primary.button-primary--small`，沿用大型按鈕的顏色、直角、箭頭、hover、focus、disabled 與 reduced-motion 行為，固定寬度 `170px`、最小高度 `56px`；文字桌機為 `16px`，`<= 1023px` 為 `14px`。小型按鈕用於內容清單內的詳情操作，不取代 hero 或詳情頁的主要轉換 CTA。
 
 ### Go Top Button
@@ -167,19 +175,31 @@ components:
 
 首頁近期課程沿用雙欄錯落卡片：桌機固定保留兩欄軌道，即使只有一筆也只占單欄，不橫向撐滿；手機改為單欄。圖片比例維持 `5:4`，下方依序為分類日期、`title-sm` 課名、摘要與靠左小型主要按鈕，每筆以暖灰細線收尾。
 
+課程總覽的結尾聯絡區使用最初核准的藏紅花黃表面、深色 `title-lg` 標題與透明底線文字連結，不使用圖片或大型主要按鈕。聯絡連結最右側放置 20px 線性箭頭，hover／鍵盤焦點時向右位移 4px，reduced motion 停用過渡。區塊外緣與上方課程內容對齊：桌機使用 `clamp(28px, 4vw, 72px)` 左右外距，`<= 1023px` 使用全站手機 gutter。桌機外層最小高度為 `450px`，內層最小高度為 `400px`；標題與聯絡連結水平置中並維持上下分布，以 `100px` 上方外距與課程清單分隔。`<= 1023px` 取消外層與內層最小高度，上方外距縮為 `50px`；`<= 767px` 標題改用 `title-md`。區塊下方保留暖紙色呼吸空間，桌機為 `clamp(72px, 8vw, 120px)`、窄版為 `64px`。
+
 ### Navigation
 
 導覽使用小字、粗字重與寬字距。桌面連結 hover 可輕微上移；目前所在單元以 1px 下底線標示，總覽與詳情頁維持相同單元狀態。手機以全螢幕半透明選單呈現，每個選項至少 72px 高，並保留相同目前單元標示。所有動態需尊重 `prefers-reduced-motion`。
+
+### Carousel Continuity
+
+自動循環的圖片輪播使用首尾複製片維持方向連續：下一張由最後一張直接前進到第一張（`N → 1`），上一張由第一張直接後退到最後一張（`1 → N`）。抵達複製片後，軌道必須停用 transition 完整一個畫面 frame，再無動畫定位至正式項目，禁止出現 `N → … → 1` 的反向穿越。延伸閱讀輪播維持有邊界的手動瀏覽，不自動播放或循環。
 
 ### Atlas Markers
 
 地圖分類以圓形座標點搭配文字，選取、hover 與鍵盤焦點只增強暖白光暈。語意文字與操作元件必須由 HTML 呈現，不可烘焙進背景圖。
 
-### Content Reveal Motion
+### Initial Render and Motion
 
-全站內容進場由 `useRevealMotion` 統一管理：標題、段落、媒體、卡片、清單、導覽與主要操作註冊時先進入 `pending` 狀態並設定 `opacity: 0`，首次進入視窗後才淡入至 `1`，不加入 `transform` 位移。動畫使用 `800ms`；相鄰內容只允許每項 `8ms`、最多三項的短錯開，避免長列表延遲累積。
+全站每個路由的主要內容以 SSR 直接輸出的 `.page-intro` class 播放一次 `450ms` 純 CSS 淡入，使用 `cubic-bezier(0.16, 1, 0.3, 1)`，不包含 Header、Footer 與固定控制。class 與初始動畫狀態不得由 JavaScript 在掛載或 hydration 階段補上，避免內容先顯示、再隱藏、最後淡入的閃現；`prefers-reduced-motion: reduce` 直接停用動畫並保持內容可見。
 
-內容在 SSR 與無 JavaScript 時必須維持可見；`opacity: 0` 只由客戶端在掛載前套用。動畫透過 Web Animations API 觸發；若 API 不可用，必須立即解除 pending 並恢復可見。`prefers-reduced-motion` 使用較短的 `300ms` 淡入。固定 Header 沿用自身顯示邏輯，不納入內容進場；既有首頁地圖與 Footer 線條仍是品牌主動態，不與共用淡入疊加。
+首屏以下使用兩種人工標記，並由 `useViewportReveal` 只負責偵測進入視窗的時機：`.section-reveal` 用於獨立語意章節，`.item-reveal` 用於活動列、執行師名錄、卡片、段落與內容清單。尚未進入視窗的標記元素才會取得 `data-reveal-state="pending"` 與 `opacity: 0`；進入後播放一次 `450ms` CSS 動畫，完整從 `opacity: 0` 到 `1`，不位移、不裁切。相鄰第 2、3 項最多延後 `60ms`、`120ms`，完成後移除狀態。
+
+同一內容樹不得同時在祖先套用 `.section-reveal`、子項再套用 `.item-reveal`，也不得巢狀套用兩層 `.item-reveal`，避免透明度相乘造成延遲、忽明忽暗或二次淡入。需要逐項播放時，外層章節保持可見，只標記實際閱讀單元；只有沒有逐項動畫的獨立圖片、引言、影片或結尾區塊可使用 `.section-reveal`。
+
+不得在 SSR 或 hydration 前輸出隱藏狀態。`useViewportReveal` 掛載後只把視窗下方的標記元素設為 pending；首屏內、已捲過、停用 JavaScript、不支援 Intersection Observer 或啟用 `prefers-reduced-motion` 的內容保持可見。不得加入 Mutation Observer 或全頁持續掃描。其他動態只保留能說明操作、狀態或空間關係的局部回饋，例如 Header、hover／active／focus、選單、篩選、輪播、首頁地圖、Footer 線條與回頂按鈕。
+
+2026-11-08 已將首頁、關於、文章、課程、活動與執行師的總覽／詳情共 10 個路由統一套用首屏規則；活動列、執行師名錄、卡片、段落與清單內容使用 `.item-reveal` 逐項淡入。後續全站稽核已移除所有父子重複淡入，只在文章滿版圖片、課程引言、課程影片與課程總覽結尾保留 `.section-reveal`。驗證結果與仍待處理事項記錄於 `docs/specs/design-system.md` 的「全站首次顯示與動態原則」。
 
 ## Do's and Don'ts
 

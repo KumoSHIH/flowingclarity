@@ -17,6 +17,10 @@ import DetailBreadcrumb from "./DetailBreadcrumb.vue";
 import SharedImageTextCarousel from "./SharedImageTextCarousel.vue";
 import SharedRelatedArticles from "./SharedRelatedArticles.vue";
 import SharedTestimonials from "./SharedTestimonials.vue";
+import {
+  externalLinkRel,
+  externalLinkTarget,
+} from "#shared/utils/externalLinks";
 
 const props = withDefaults(
   defineProps<{
@@ -357,6 +361,8 @@ onBeforeUnmount(() => {
             v-if="content.hero.actionUrl"
             class="button-primary"
             :href="content.hero.actionUrl"
+            :target="externalLinkTarget(content.hero.actionUrl)"
+            :rel="externalLinkRel(content.hero.actionUrl)"
           >
             <span>{{ content.hero.actionLabel }}</span>
             <svg
@@ -406,11 +412,11 @@ onBeforeUnmount(() => {
           <div class="course-intro__inner">
             <h2>{{ block.title }}</h2>
             <div class="course-intro__body">
-              <p class="lede preserve-lines">{{ block.lead }}</p>
+              <p class="lede preserve-lines item-reveal">{{ block.lead }}</p>
               <p
                 v-for="paragraph in block.paragraphs"
                 :key="paragraph"
-                class="body-copy preserve-lines"
+                class="body-copy preserve-lines item-reveal"
               >
                 {{ paragraph }}
               </p>
@@ -426,7 +432,9 @@ onBeforeUnmount(() => {
         >
           <div class="course-intro__inner">
             <h2>{{ block.title }}</h2>
-            <p class="body-copy preserve-lines">{{ block.text }}</p>
+            <p class="body-copy preserve-lines item-reveal">
+              {{ block.text }}
+            </p>
           </div>
         </section>
 
@@ -438,7 +446,10 @@ onBeforeUnmount(() => {
         >
           <header>
             <h2>{{ block.title }}</h2>
-            <p v-if="block.description" class="body-copy preserve-lines">
+            <p
+              v-if="block.description"
+              class="body-copy preserve-lines item-reveal"
+            >
               {{ block.description }}
             </p>
           </header>
@@ -449,7 +460,7 @@ onBeforeUnmount(() => {
             <article
               v-for="item in block.items"
               :key="item.key"
-              class="gallery-item"
+              class="gallery-item item-reveal"
             >
               <figure>
                 <img
@@ -470,7 +481,10 @@ onBeforeUnmount(() => {
               <div v-if="block.layout !== 'collage'" class="gallery-item__copy">
                 <span v-if="item.group">{{ item.group }}</span>
                 <h3 v-if="item.title">{{ item.title }}</h3>
-                <p v-if="item.description" class="preserve-lines">
+                <p
+                  v-if="item.description"
+                  class="preserve-lines"
+                >
                   {{ item.description }}
                 </p>
                 <ul v-if="item.points?.length">
@@ -516,8 +530,10 @@ onBeforeUnmount(() => {
               {{ block.name
               }}<small v-if="block.englishName">{{ block.englishName }}</small>
             </h2>
-            <p class="lede preserve-lines">{{ block.lead }}</p>
-            <p class="body-copy preserve-lines">{{ block.biography }}</p>
+            <p class="lede preserve-lines item-reveal">{{ block.lead }}</p>
+            <p class="body-copy preserve-lines item-reveal">
+              {{ block.biography }}
+            </p>
           </div>
         </section>
 
@@ -525,7 +541,7 @@ onBeforeUnmount(() => {
           v-else-if="block.type === 'quote'"
           :id="blockId(block.key)"
           :ref="setObservedSection"
-          class="course-quote"
+          class="course-quote section-reveal"
         >
           <blockquote class="preserve-lines">「{{ block.text }}」</blockquote>
           <cite>{{ block.attribution }}</cite>
@@ -539,12 +555,19 @@ onBeforeUnmount(() => {
         >
           <header>
             <h2>{{ block.title }}</h2>
-            <p v-if="block.description" class="body-copy preserve-lines">
+            <p
+              v-if="block.description"
+              class="body-copy preserve-lines item-reveal"
+            >
               {{ block.description }}
             </p>
           </header>
           <div v-if="block.units.length" class="curriculum-list">
-            <article v-for="unit in block.units" :key="unit.key">
+            <article
+              v-for="unit in block.units"
+              :key="unit.key"
+              class="item-reveal"
+            >
               <button
                 type="button"
                 :aria-expanded="
@@ -581,7 +604,7 @@ onBeforeUnmount(() => {
           v-else-if="block.type === 'video'"
           :id="blockId(block.key)"
           :ref="setObservedSection"
-          class="course-video"
+          class="course-video section-reveal"
         >
           <div class="course-video__inner">
             <h2>{{ block.title }}</h2>
@@ -632,11 +655,14 @@ onBeforeUnmount(() => {
         >
           <h2>{{ block.title }}</h2>
           <div>
-            <p v-if="block.description" class="body-copy preserve-lines">
+            <p
+              v-if="block.description"
+              class="body-copy preserve-lines item-reveal"
+            >
               {{ block.description }}
             </p>
             <ul v-if="block.items.length">
-              <li v-for="item in block.items" :key="item">
+              <li v-for="item in block.items" :key="item" class="item-reveal">
                 <i aria-hidden="true" />{{ item }}
               </li>
             </ul>
@@ -645,7 +671,11 @@ onBeforeUnmount(() => {
         </section>
       </template>
 
-      <section id="schedule" :ref="setObservedSection" class="course-schedule">
+      <section
+        id="schedule"
+        :ref="setObservedSection"
+        class="course-schedule"
+      >
         <div class="course-schedule__inner">
           <header class="course-schedule__intro">
             <h2>{{ content.schedule.title }}</h2>
@@ -660,7 +690,7 @@ onBeforeUnmount(() => {
             <article
               v-for="session in content.schedule.sessions"
               :key="session.key"
-              class="schedule-session"
+              class="schedule-session item-reveal"
             >
               <header class="schedule-session__identity">
                 <strong>{{ session.status }}</strong>
@@ -739,7 +769,9 @@ onBeforeUnmount(() => {
             ><h2>{{ highlightsBlock.title }}</h2></template
           >
           <template #copy>
-            <p class="body-copy preserve-lines">{{ highlightsBlock.text }}</p>
+            <p class="body-copy preserve-lines item-reveal">
+              {{ highlightsBlock.text }}
+            </p>
           </template>
           <template #empty><p>輪播圖片仍在整理中。</p></template>
         </SharedImageTextCarousel>
@@ -752,13 +784,18 @@ onBeforeUnmount(() => {
       >
         <div>
           <h2>{{ content.registration.title }}</h2>
-          <p v-if="content.registration.description" class="preserve-lines">
+          <p
+            v-if="content.registration.description"
+            class="preserve-lines item-reveal"
+          >
             {{ content.registration.description }}
           </p>
           <a
             v-if="content.registration.actionUrl"
             class="button-primary"
             :href="content.registration.actionUrl"
+            :target="externalLinkTarget(content.registration.actionUrl)"
+            :rel="externalLinkRel(content.registration.actionUrl)"
           >
             <span>{{ content.registration.actionLabel }}</span>
             <svg
@@ -1228,7 +1265,7 @@ onBeforeUnmount(() => {
 }
 .course-teacher__portrait img.course-teacher__portrait-image--non-portrait {
   width: 100%;
-  max-width: none;
+  max-width: 500px;
   height: auto;
   object-fit: contain;
 }

@@ -119,6 +119,7 @@ export const article = defineType({
         name: 'relatedArticle',
         title: '推薦文章',
         type: 'reference',
+        weak: true,
         to: [{ type: 'article' }],
         options: {
           disableNew: true,
